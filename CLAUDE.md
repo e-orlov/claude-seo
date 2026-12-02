@@ -19,10 +19,11 @@ Allowed data basis:
 - Derived intermediate artifacts created from those files
 - Live connection to Screaming Frog SEO Spider via its MCP server (`seospider`)
 - The dedicated GEO workflow additionally permits SISTRIX MCP, but only within an explicitly invoked `/seo-geo-audit` and only for the six `SX-*` source codes defined in `.claude/geo-audit/contracts/source-catalog.yaml`
+- Outside the GEO workflow, SISTRIX MCP (claude.ai connector) is available in every project under this folder, but only when the user explicitly asks for SISTRIX in the current request. Never call it on your own initiative, for verification or to fill a data gap; a request covers that task only. Label its data `live_external_source`
 
 Disallowed unless the user explicitly changes the rules for the current task:
 - Live crawling or scraping outside the Screaming Frog MCP connection
-- Other APIs or MCPs (Google APIs, Ahrefs, Moz, DataForSEO, Semrush, other SISTRIX endpoints, Firecrawl, generic crawlers) — even if connected and visible in the environment
+- Other APIs or MCPs (Google APIs, Ahrefs, Moz, DataForSEO, Semrush, further SISTRIX endpoints inside the GEO workflow, SISTRIX without an explicit request, Firecrawl, generic crawlers) — even if connected and visible in the environment
 - OAuth flows, except connector-managed authentication for the sanctioned SISTRIX MCP
 - Browser automation (chrome-devtools MCP) as an audit data source. The user may explicitly prompt for a specific chrome-devtools task (e.g. a live rendering check); it stays a one-off action, and its output enters an evidence ledger only if the user asks
 - Hidden background automation
