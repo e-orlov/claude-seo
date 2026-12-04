@@ -351,6 +351,9 @@ request с новой версией policy.
   layers с provenance.
 - [ ] Один writer владеет DuckDB; каждый source adapter использует transaction.
 - [ ] Реализовать row counts, duplicate checks и schema drift handling.
+- [ ] Сбор `AH-*` через Ahrefs MCP по подтверждённому unit plan: сохранение
+  ответов в `raw/`, пометка выборки при достижении лимита строк. Реализован
+  только preflight (пробы и план).
 
 ### GEO-301 — URL normalization and joins
 

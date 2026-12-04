@@ -9,9 +9,6 @@ Two equal candidates remain a blocker and must not be guessed.
 
 | Source | Required signature |
 |---|---|
-| `AH-BL` | referring-page URL + target URL |
-| `AH-RD` | referring domain; backlink count is mapped when exported |
-| `AH-BB` | referring-page URL + broken target URL + HTTP/lost signal |
 | `GSC-GAI` | date + impressions + at least one page/country/device dimension |
 | `DJ` | agent/user-agent + access/crawlability status |
 | `SX-SENT` | multipart/related MHTML with sentiment score/tonality, praise/positive, criticism/negative and platform signals |
@@ -21,11 +18,14 @@ source headers and their canonical mapping are retained in the artifact
 profile. Unknown schemas fail closed and require an adapter update or a fresh
 export; they are not coerced positionally.
 
+The Ahrefs sources are not files; they are read through MCP (see
+`mcp-probes.md`).
+
 An explicit config mapping is treated as the user's scope binding when a report
-such as Ahrefs Referring Domains contains no target-domain column. Where target
-URLs exist, the adapter also records an in-content domain match. A binding
-without such a match is a documented user attestation, weaker than an in-content
-match, and must remain visible in evidence provenance.
+contains no target-domain column. Where page URLs exist, the adapter also records
+an in-content domain match. A binding without such a match is a documented user
+attestation, weaker than an in-content match, and must remain visible in evidence
+provenance.
 
 ## Formats
 

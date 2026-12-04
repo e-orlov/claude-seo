@@ -18,7 +18,7 @@ from source_adapters import inspect_sentiment_mhtml, inspect_tabular
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source-code", required=True, choices=["GSC-GAI", "AH-BL", "AH-RD", "AH-BB", "SX-SENT", "DJ"])
+    parser.add_argument("--source-code", required=True, choices=["GSC-GAI", "SX-SENT", "DJ"])
     parser.add_argument("--input", required=True, type=Path)
     parser.add_argument("--domain", required=True)
     parser.add_argument("--brand")

@@ -76,6 +76,33 @@ Official references:
 - [AI Check prompt counts](https://www.sistrix.com/api/ai-check/ai-check-prompts-count/)
 - [AI Check sources](https://www.sistrix.com/api/ai-check/ai-check-sources/)
 
+## Ahrefs
+
+Use the connector-managed Ahrefs MCP. Only these read-only tools are permitted in
+a GEO run:
+
+| Tool | Use |
+|---|---|
+| `doc` | read the current input schema and unit prices (no client data) |
+| `subscription-info-limits-and-usage` | remaining API units |
+| `site-explorer-backlinks-stats` | live totals now and at the baseline date |
+| `site-explorer-refdomains-history` | monthly referring-domain history |
+| `site-explorer-all-backlinks` | `AH-BL` |
+| `site-explorer-referring-domains` | `AH-RD` |
+| `site-explorer-broken-backlinks` | `AH-BB` |
+
+Every domain read uses `target` set to the audit domain and `mode=subdomains`.
+The baseline date is 90 days before the plan; take the baseline totals at that
+date and request the referring-domain history monthly from 12 months back.
+Probe each of the three sources with `limit=1` and the field selection of
+`scripts/estimate_ahrefs_units.py`; each probe still costs at least 50 units.
+Full collection uses the parameters and fields of the approved unit plan. Save
+large responses straight to the run's `raw/` directory.
+
+Run the planner after reading remaining units. Preflight blocks `AH-BL` until the
+embedded plan matches the configured limits, its upper bound fits the remaining
+units and `confirmed_by_user` is true.
+
 ## Capture package
 
 Save each raw MCP response as UTF-8 JSON, XML or text in the run's `probes/`
@@ -83,10 +110,12 @@ directory. Create a draft matching `mcp-probe.schema.json`, with:
 
 - exact callable name and non-secret request parameters;
 - response path;
-- six canonical source results in order;
+- the server's canonical source results in order (six for Screaming Frog and
+  SISTRIX, three for Ahrefs);
 - one or more response locators/assertions per result;
 - snapshot, record count, valid-empty flag and limitations;
-- the SISTRIX request/credit plan for a SISTRIX package.
+- the SISTRIX request/credit plan for a SISTRIX package, the Ahrefs unit plan
+  for an Ahrefs package.
 
 Run `inspect_mcp_probe.py`. It recalculates response hashes and response-shape
 fingerprints, executes JSON Pointer/XML/text assertions, verifies scope/model
@@ -96,7 +125,8 @@ that verified package and rechecks every referenced response hash.
 Every source result needs proof roles for schema, snapshot and record count.
 Screaming Frog results additionally need `scope_domain`; `SX-M` needs
 `scope_model`; the other SISTRIX results need `scope_domain` and
-`scope_country`. Use `request_parameter` locators when an endpoint does not echo
+`scope_country`; Ahrefs results need `scope_domain`, and `details.endpoint` must
+name the tool of the source. Use `request_parameter` locators when an endpoint does not echo
 its requested scope. A `record_count` assertion must equal the count stored in
 the source result; `length_equals` is available for returned arrays/nodes.
 

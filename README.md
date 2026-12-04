@@ -11,8 +11,8 @@ is authoritative. In short:
 
 - **Uploaded and local files**, plus artifacts derived from them (for example Ahrefs, GSC, GA4, WebPageTest, Lighthouse or HAR exports)
 - **Screaming Frog MCP** (`seospider`) for live crawl data, including the GSC, Analytics and PageSpeed Insights fields connected within Screaming Frog
-- **SISTRIX MCP and Ahrefs MCP** only when the user explicitly asks for them in the current request
-- **`/seo-geo-audit`** has a closed source list in `.claude/geo-audit/contracts/source-catalog.yaml` and uses SISTRIX MCP for its `SX-*` sources
+- **SISTRIX MCP and Ahrefs MCP** outside the GEO audit only when the user explicitly asks for them in the current request
+- **`/seo-geo-audit`** has a closed source list in `.claude/geo-audit/contracts/source-catalog.yaml` and reads its `SX-*` sources through SISTRIX MCP and its backlink (`AH-*`) sources through Ahrefs MCP
 
 DuckDB MCP is infrastructure for staging and querying tabular data. chrome-devtools
 MCP is not an audit data source; the user may invoke it for a specific one-off

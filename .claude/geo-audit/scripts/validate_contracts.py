@@ -295,7 +295,7 @@ def validate_skill_entrypoints(policy: dict[str, Any]) -> None:
         "references/preflight-rules.md", "references/mcp-probes.md",
         "references/source-adapters.md",
         "scripts/preflight_common.py", "scripts/init_run.py", "scripts/preflight.py",
-        "scripts/inspect_mcp_probe.py", "scripts/estimate_sistrix_cost.py",
+        "scripts/inspect_mcp_probe.py", "scripts/estimate_sistrix_cost.py", "scripts/estimate_ahrefs_units.py",
         "scripts/source_adapters.py", "scripts/extract_zip.py",
         "scripts/inspect_file.py",
     ]
@@ -310,6 +310,7 @@ def validate_skill_entrypoints(policy: dict[str, Any]) -> None:
     require(readme_ids == {rule["factor_id"] for rule in policy["rules"]}, "Report README factor IDs differ from policy")
     root_rules = (REPO_ROOT / "CLAUDE.md").read_text(encoding="utf-8")
     require("dedicated GEO workflow additionally permits SISTRIX MCP" in root_rules, "Root operating policy lacks narrow SISTRIX exception")
+    require("dedicated GEO workflow also permits Ahrefs MCP" in root_rules, "Root operating policy lacks narrow Ahrefs exception")
     require("`seo-geo-audit` and `seo-geo-report-generator` form a standalone pair" in root_rules, "Root operating policy lacks standalone GEO dependency boundary")
 
 

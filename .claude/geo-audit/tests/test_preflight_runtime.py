@@ -20,6 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 SCRIPT_DIR = REPO_ROOT / ".claude" / "skills" / "seo-geo-audit" / "scripts"
 sys.path.insert(0, str(SCRIPT_DIR))
 
+from estimate_ahrefs_units import build_plan as build_unit_plan  # noqa: E402
 from estimate_sistrix_cost import build_plan  # noqa: E402
 from extract_zip import extract  # noqa: E402
 from inspect_mcp_probe import parse_response, shape, xml_path  # noqa: E402
@@ -29,6 +30,11 @@ from source_adapters import classify_headers, inspect_sentiment_mhtml, inspect_t
 
 SF_CODES = ["SF", "RAW", "REN", "PSI", "GSC-SA", "GSC-UI"]
 SX_CODES = ["SX-M", "SX-O", "SX-C", "SX-P", "SX-PC", "SX-S"]
+AH_ENDPOINTS = {
+    "AH-BL": "site-explorer-all-backlinks",
+    "AH-RD": "site-explorer-referring-domains",
+    "AH-BB": "site-explorer-broken-backlinks",
+}
 SX_ENDPOINTS = {
     "SX-M": "ai.models",
     "SX-O": "ai.check.overview",
@@ -73,15 +79,9 @@ def valid_config(root: Path) -> dict:
     inputs = root / "inputs"
     inputs.mkdir(parents=True, exist_ok=True)
     paths = {
-        "ahrefs_backlinks": inputs / "backlinks.csv",
-        "ahrefs_refdomains": inputs / "refdomains.csv",
-        "ahrefs_broken_backlinks": inputs / "broken-backlinks.csv",
         "dejan": inputs / "dejan.csv",
         "gsc_generative_ai_export": inputs / "gsc-generative.csv",
     }
-    paths["ahrefs_backlinks"].write_text("Referring page URL,Target URL\nhttps://ref.test/a,https://example.com/a\n", encoding="utf-8")
-    paths["ahrefs_refdomains"].write_text("Referring domain,Backlinks\nref.test,2\n", encoding="utf-8")
-    paths["ahrefs_broken_backlinks"].write_text("Referring page URL,Broken target URL,HTTP code\nhttps://ref.test/a,https://example.com/missing,404\n", encoding="utf-8")
     paths["dejan"].write_text("Agent,Access\nOAI-SearchBot,Allowed for example.com\n", encoding="utf-8")
     paths["gsc_generative_ai_export"].write_text("Date,Page,Impressions\n2026-09-14,https://example.com/a,12\n", encoding="utf-8")
     for key, path in paths.items():
@@ -110,8 +110,17 @@ def synthetic_mhtml() -> bytes:
     ).encode("utf-8")
 
 
-def create_probe(root: Path, server: str, partial_code: str | None = None) -> Path:
-    codes = SF_CODES if server == "screaming_frog" else SX_CODES
+def create_probe(
+    root: Path, server: str, partial_code: str | None = None, confirmed: bool = True,
+    mode: str = "subdomains", expected_exit: int = 0,
+) -> Path:
+    codes = {"screaming_frog": SF_CODES, "sistrix": SX_CODES, "ahrefs": list(AH_ENDPOINTS)}[server]
+    cost_plan = None
+    if server == "sistrix":
+        cost_plan = build_plan(2, None, {})
+    elif server == "ahrefs":
+        limits = {"max_backlink_rows": 5000, "max_refdomain_rows": 5000, "max_broken_rows": 10000}
+        cost_plan = build_unit_plan(limits, 120, 1_000_000, confirmed)
     response_path = root / f"{server}-response.json"
     response = {
         "domain": "example.com",
@@ -124,7 +133,7 @@ def create_probe(root: Path, server: str, partial_code: str | None = None) -> Pa
     calls = [{
         "call_id": f"{server}-call",
         "callable_name": f"fixture_{server}_read",
-        "request_parameters": {"domain": "example.com"},
+        "request_parameters": {"domain": "example.com", "target": "example.com", "mode": mode},
         "response_path": str(response_path),
         "response_sha256": "0" * 64,
         "response_schema_fingerprint": "0" * 64,
@@ -161,7 +170,7 @@ def create_probe(root: Path, server: str, partial_code: str | None = None) -> Pa
                     "operator": "exists", "expected": None, "description": "source field exists",
                 },
             ],
-            "details": {"endpoint": SX_ENDPOINTS[code]} if server == "sistrix" else {},
+            "details": {} if server == "screaming_frog" else {"endpoint": {**SX_ENDPOINTS, **AH_ENDPOINTS}[code]},
             "limitations": ["fixture record-level gap"] if code == partial_code else [],
         })
         if server == "sistrix":
@@ -184,7 +193,7 @@ def create_probe(root: Path, server: str, partial_code: str | None = None) -> Pa
         "scope": {"domain": "example.com", "country": "de" if server == "sistrix" else None, "models": ["chatgpt", "aio"] if server == "sistrix" else []},
         "calls": calls,
         "source_results": results,
-        "cost_plan": build_plan(2, None, {}) if server == "sistrix" else None,
+        "cost_plan": cost_plan,
         "verification": {"passed": True, "verified_at": now(), "checks_run": 1, "failures": []},
         "package_sha256": "0" * 64,
     }
@@ -196,7 +205,7 @@ def create_probe(root: Path, server: str, partial_code: str | None = None) -> Pa
     ]
     if server == "sistrix":
         arguments += ["--expected-country", "de", "--required-models", "chatgpt,aio"]
-    run_script("inspect_mcp_probe.py", *arguments)
+    run_script("inspect_mcp_probe.py", *arguments, expected=expected_exit)
     return output_path
 
 
@@ -253,9 +262,9 @@ class PreflightRuntimeTests(unittest.TestCase):
             self.assertTrue(Path(manifest["files"][0]["path"]).is_file())
 
     def test_multilingual_tabular_signatures(self) -> None:
-        german = ["Verweisende Seite URL", "Ziel URL", "Statuscode"]
-        candidates = classify_headers(german, "broken-backlinks.csv")
-        self.assertEqual(candidates[0]["source_code"], "AH-BB")
+        german = ["Datum", "Seite", "Impressionen"]
+        candidates = classify_headers(german, "generative-ai.csv")
+        self.assertEqual(candidates[0]["source_code"], "GSC-GAI")
         self.assertTrue(candidates[0]["complete_signature"])
         russian = classify_headers(["Бот", "Доступ"], "dejan.csv")
         self.assertEqual(russian[0]["source_code"], "DJ")
@@ -277,10 +286,10 @@ class PreflightRuntimeTests(unittest.TestCase):
 
     def test_valid_empty_requires_explicit_attestation(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
-            path = Path(temporary) / "backlinks.csv"
-            path.write_text("Referring page URL,Target URL\n", encoding="utf-8")
-            unproven = inspect_tabular(path, "AH-BL", "example.com", "visibility_30d", valid_empty_attested=False)
-            proven = inspect_tabular(path, "AH-BL", "example.com", "visibility_30d", valid_empty_attested=True)
+            path = Path(temporary) / "gsc-generative.csv"
+            path.write_text("Date,Page,Impressions\n", encoding="utf-8")
+            unproven = inspect_tabular(path, "GSC-GAI", "example.com", "visibility_30d", valid_empty_attested=False)
+            proven = inspect_tabular(path, "GSC-GAI", "example.com", "visibility_30d", valid_empty_attested=True)
             self.assertTrue(unproven["check"]["blocking"])
             self.assertEqual(unproven["check"]["data_status"], "partial")
             self.assertFalse(proven["check"]["blocking"])
@@ -289,18 +298,18 @@ class PreflightRuntimeTests(unittest.TestCase):
 
             old = dt.datetime.now().timestamp() - 40 * 24 * 60 * 60
             os.utime(path, (old, old))
-            stale = inspect_tabular(path, "AH-BL", "example.com", "visibility_30d", valid_empty_attested=True)
+            stale = inspect_tabular(path, "GSC-GAI", "example.com", "visibility_30d", valid_empty_attested=True)
             self.assertEqual(stale["check"]["freshness_status"], "stale")
             self.assertTrue(stale["check"]["blocking"])
 
     def test_explicit_binding_cannot_override_wrong_target_domain(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
-            path = Path(temporary) / "backlinks.csv"
+            path = Path(temporary) / "gsc-generative.csv"
             path.write_text(
-                "Referring page URL,Target URL\nhttps://ref.test/a,https://wrong.example/a\n",
+                "Date,Page,Impressions\n2026-09-14,https://wrong.example/a,12\n",
                 encoding="utf-8",
             )
-            result = inspect_tabular(path, "AH-BL", "example.com", "visibility_30d", explicit_binding=True)
+            result = inspect_tabular(path, "GSC-GAI", "example.com", "visibility_30d", explicit_binding=True)
             self.assertEqual(result["check"]["scope_status"], "mismatch")
             self.assertEqual(result["check"]["details"]["scope_method"], "content_contradiction")
             self.assertTrue(result["check"]["blocking"])
@@ -393,8 +402,10 @@ class PreflightRuntimeTests(unittest.TestCase):
             manifest_path = Path(created["manifest_path"])
             sf_probe = create_probe(root, "screaming_frog")
             sx_probe = create_probe(root, "sistrix")
+            ah_probe = create_probe(root, "ahrefs")
             arguments = [
                 "--manifest", str(manifest_path), "--sf-probe", str(sf_probe), "--sistrix-probe", str(sx_probe),
+                "--ahrefs-probe", str(ah_probe),
             ]
             ready = json.loads(run_script("preflight.py", *arguments).stdout)
             self.assertEqual(ready["status"], "READY")
@@ -404,8 +415,8 @@ class PreflightRuntimeTests(unittest.TestCase):
 
             resumed = json.loads(run_script("preflight.py", *arguments).stdout)
             self.assertEqual(resumed["status"], "READY")
-            backlink_path = Path(config["inputs"]["ahrefs_backlinks"])
-            backlink_path.write_text(backlink_path.read_text(encoding="utf-8") + "https://two.test/b,https://example.com/b\n", encoding="utf-8")
+            export_path = Path(config["inputs"]["gsc_generative_ai_export"])
+            export_path.write_text(export_path.read_text(encoding="utf-8") + "2026-09-15,https://example.com/b,3\n", encoding="utf-8")
             changed = json.loads(run_script("preflight.py", *arguments, expected=2).stdout)
             self.assertEqual(changed["status"], "BLOCKED")
             self.assertIn("--new-revision", changed["action"])
@@ -415,7 +426,7 @@ class PreflightRuntimeTests(unittest.TestCase):
             root = Path(temporary)
             config_path = root / "audit.json"
             config = valid_config(root)
-            Path(config["inputs"]["ahrefs_backlinks"]).unlink()
+            Path(config["inputs"]["gsc_generative_ai_export"]).unlink()
             write_json(config_path, config)
             created = json.loads(run_script("init_run.py", "--config", str(config_path), "--run-root", str(root / "runs")).stdout)
             result = json.loads(run_script("preflight.py", "--manifest", created["manifest_path"], expected=2).stdout)
@@ -433,11 +444,44 @@ class PreflightRuntimeTests(unittest.TestCase):
             output = json.loads(run_script(
                 "preflight.py", "--manifest", created["manifest_path"],
                 "--sf-probe", str(sf_probe), "--sistrix-probe", str(sx_probe),
+                "--ahrefs-probe", str(create_probe(root, "ahrefs")),
             ).stdout)
             self.assertEqual(output["status"], "READY_WITH_GAPS")
             manifest = load_manifest(Path(created["manifest_path"]))
             self.assertEqual(manifest["record_gaps"][0]["source_code"], "PSI")
             self.assertFalse(any(item["blocking"] for item in manifest["source_checks"]))
+
+    def test_unconfirmed_ahrefs_units_block_collection(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            config_path = root / "audit.json"
+            write_json(config_path, valid_config(root))
+            created = json.loads(run_script("init_run.py", "--config", str(config_path), "--run-root", str(root / "runs")).stdout)
+            result = json.loads(run_script(
+                "preflight.py", "--manifest", created["manifest_path"],
+                "--sf-probe", str(create_probe(root, "screaming_frog")), "--sistrix-probe", str(create_probe(root, "sistrix")),
+                "--ahrefs-probe", str(create_probe(root, "ahrefs", confirmed=False)), expected=2,
+            ).stdout)
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertEqual(result["blocking_source_codes"], ["AH-BL"])
+
+    def test_ahrefs_probe_requires_subdomain_mode(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            probe = create_probe(Path(temporary), "ahrefs", mode="domain", expected_exit=1)
+            self.assertFalse(probe.exists())
+
+    def test_ahrefs_unit_plan_bounds_rows_and_minimum(self) -> None:
+        limits = {"max_backlink_rows": 1000, "max_refdomain_rows": 1000, "max_broken_rows": 1}
+        plan = build_unit_plan(limits, 10, None, False)
+        reads = {item["source_code"]: item for item in plan["reads"]}
+        self.assertEqual(reads["AH-BL"]["unit_bounds"], {"expected": 150, "upper": 15000})
+        self.assertEqual(reads["AH-RD"]["unit_bounds"], {"expected": 70, "upper": 7000})
+        self.assertEqual(reads["AH-BB"]["unit_bounds"], {"expected": None, "upper": 50})
+        self.assertIsNone(plan["total_unit_bounds"]["expected"])
+        parameters = {item["source_code"]: item["parameters"] for item in plan["reads"]}
+        self.assertEqual(parameters["AH-BL"]["history"], f"since:{plan['baseline_date']}")
+        self.assertNotIn("history", parameters["AH-BB"])
+        self.assertEqual(plan["total_unit_bounds"]["upper"], 15000 + 7000 + 50 + 200)
 
 
 if __name__ == "__main__":

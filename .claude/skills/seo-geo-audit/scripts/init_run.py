@@ -60,10 +60,8 @@ def template() -> dict[str, Any]:
             "models": "all_available",
             "country": None,
         },
+        "ahrefs": {"max_backlink_rows": 5000, "max_refdomain_rows": 5000, "max_broken_rows": 10000},
         "inputs": {
-            "ahrefs_backlinks": None,
-            "ahrefs_refdomains": None,
-            "ahrefs_broken_backlinks": None,
             "dejan": None,
             "sistrix_sentiment_mhtml": [],
             "gsc_generative_ai_export": None,
@@ -224,6 +222,7 @@ def main() -> int:
                 "artifacts": [],
                 "mcp_probes": [],
                 "sistrix_cost_plan": None,
+                "ahrefs_unit_plan": None,
                 "record_gaps": [],
                 "blocking_actions": [],
                 "events": [{

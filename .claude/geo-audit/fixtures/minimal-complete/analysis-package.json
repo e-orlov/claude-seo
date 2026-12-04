@@ -14,11 +14,11 @@
     "failed_checks": [],
     "passed": true
   },
-  "config_sha256": "b2aa723ed33e99e1fabc13d5cb8c6b1bbd43e70c710d9217a6900076ba33b4a5",
+  "config_sha256": "93ced37a09ca1ef211572a9c225fbe82bf147c97f7f8c8670336dc78f5fbf36e",
   "contract": {
     "factor_catalog_fingerprint": "3ac10563160965636731a9cb46e96c303b3c707a058e8cb0858b1f5fbfaf1e5a",
     "factor_catalog_version": "1.0.0",
-    "source_catalog_fingerprint": "401f387b1d525cd6711d9e3578f3bfd491d22e9ec29a9735f0ba39748499e0ca",
+    "source_catalog_fingerprint": "11c936ebce62e6f4a21f85b013bb80a63f08c1a8a79832d08c476efcdd6e7a04",
     "source_catalog_version": "1.0.0"
   },
   "created_at": "2026-09-15T00:00:00Z",
@@ -1835,7 +1835,7 @@
   "limitations": [
     "Synthetic package validates structure only; it is not an audit result."
   ],
-  "package_sha256": "a100ef0682d18b1b9dec1c24ef66376ff70ffa7b55f9c375e5e544d266da1190",
+  "package_sha256": "0317b49352ccf8e4cf2433ac6c7465b5286f26225ecc8dffc2226a14095f664d",
   "package_type": "geo_analysis_package",
   "policy": {
     "fingerprint": "77da1451409845f6ba53d97f90071c92a4b26cc248f8d6b2bbc5634aaebe89ed",

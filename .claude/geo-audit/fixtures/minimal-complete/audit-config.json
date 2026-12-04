@@ -1,4 +1,9 @@
 {
+  "ahrefs": {
+    "max_backlink_rows": 5000,
+    "max_broken_rows": 10000,
+    "max_refdomain_rows": 5000
+  },
   "brand": "Example",
   "client_id": "contract-fixture",
   "country": "de",
@@ -8,9 +13,6 @@
   },
   "domain": "example.com",
   "inputs": {
-    "ahrefs_backlinks": "inputs/ahrefs-backlinks.csv",
-    "ahrefs_broken_backlinks": "inputs/ahrefs-broken-backlinks.csv",
-    "ahrefs_refdomains": "inputs/ahrefs-refdomains.csv",
     "dejan": "inputs/dejan.csv",
     "gsc_generative_ai_export": "inputs/gsc-gai.csv",
     "sistrix_sentiment_mhtml": [

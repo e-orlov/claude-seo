@@ -18,6 +18,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from preflight_common import (
+    AHREFS_SOURCES,
     SF_SOURCES,
     SISTRIX_SOURCES,
     PreflightError,
@@ -42,7 +43,11 @@ ENDPOINT_BY_SOURCE = {
     "SX-P": "ai.check.prompts",
     "SX-PC": "ai.check.prompts.count",
     "SX-S": "ai.check.sources",
+    "AH-BL": "site-explorer-all-backlinks",
+    "AH-RD": "site-explorer-referring-domains",
+    "AH-BB": "site-explorer-broken-backlinks",
 }
+SOURCES_BY_SERVER = {"screaming_frog": SF_SOURCES, "sistrix": SISTRIX_SOURCES, "ahrefs": AHREFS_SOURCES}
 
 
 def parse_response(path: Path) -> tuple[str, Any]:
@@ -168,7 +173,7 @@ def main() -> int:
     parser.add_argument("--expected-domain", required=True)
     parser.add_argument("--expected-country")
     parser.add_argument("--required-models", help="Comma-separated model codes; omit for all returned models")
-    parser.add_argument("--cost-plan", type=Path, help="Output of estimate_sistrix_cost.py")
+    parser.add_argument("--cost-plan", type=Path, help="Output of estimate_sistrix_cost.py or estimate_ahrefs_units.py")
     args = parser.parse_args()
     try:
         draft = json.loads(args.draft.read_text(encoding="utf-8"))
@@ -176,9 +181,9 @@ def main() -> int:
             raise PreflightError("Probe draft must be a JSON object")
         ensure_no_secrets(draft)
         server = draft.get("server")
-        expected_sources = SF_SOURCES if server == "screaming_frog" else SISTRIX_SOURCES if server == "sistrix" else None
+        expected_sources = SOURCES_BY_SERVER.get(server)
         if expected_sources is None:
-            raise PreflightError("Probe server must be screaming_frog or sistrix")
+            raise PreflightError("Probe server must be screaming_frog, sistrix or ahrefs")
         if normalize_domain(draft["scope"]["domain"]) != normalize_domain(args.expected_domain):
             raise PreflightError("Probe domain does not match audit domain")
         if server == "sistrix" and draft["scope"].get("country") != args.expected_country:
@@ -210,17 +215,24 @@ def main() -> int:
             raise PreflightError(f"Expected source order {expected_sources}; got {result_codes}")
         checks_run = 0
         for result in results:
-            if server == "sistrix" and result.get("details", {}).get("endpoint") != ENDPOINT_BY_SOURCE[result["source_code"]]:
+            if server != "screaming_frog" and result.get("details", {}).get("endpoint") != ENDPOINT_BY_SOURCE[result["source_code"]]:
                 raise PreflightError(f"{result['source_code']}: documented endpoint mapping is missing or wrong")
             if not set(result["call_ids"]) <= set(calls):
                 raise PreflightError(f"{result['source_code']}: unresolved call ID")
+            if server == "ahrefs":
+                for call_id in result["call_ids"]:
+                    parameters = calls[call_id]["request_parameters"]
+                    if parameters.get("mode") != "subdomains":
+                        raise PreflightError(f"{result['source_code']}: Ahrefs domain reads must use mode=subdomains")
+                    if normalize_domain(str(parameters.get("target", ""))) != normalize_domain(args.expected_domain):
+                        raise PreflightError(f"{result['source_code']}: Ahrefs request targets another domain")
             assertions = result.get("assertions", [])
             if not assertions:
                 raise PreflightError(f"{result['source_code']}: no response-anchored assertions")
             descriptions = []
             roles = {item.get("proof_role") for item in assertions}
             required_roles = {"schema", "snapshot", "record_count"}
-            if server == "screaming_frog":
+            if server in {"screaming_frog", "ahrefs"}:
                 required_roles.add("scope_domain")
             elif result["source_code"] == "SX-M":
                 required_roles.add("scope_model")
@@ -274,6 +286,10 @@ def main() -> int:
                 raise PreflightError("SISTRIX probe requires the estimator's request/credit plan")
             if plan.get("transport") != "mcp" or plan.get("total_credit_bounds") != {"lower": 0, "expected": 0, "upper": 0}:
                 raise PreflightError("MCP credit plan contradicts the documented zero-credit policy")
+        if server == "ahrefs":
+            plan = finalized.get("cost_plan")
+            if not isinstance(plan, dict) or plan.get("plan_type") != "ahrefs_unit_plan" or plan.get("transport") != "mcp":
+                raise PreflightError("Ahrefs probe requires the estimator's unit plan")
         finalized["package_type"] = "geo_mcp_probe"
         finalized["schema_version"] = 1
         finalized["adapter_version"] = 1

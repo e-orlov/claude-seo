@@ -18,6 +18,7 @@ from extract_zip import extract as extract_zip
 from preflight_common import (
     lock_exclusive,
     unlock,
+    AHREFS_SOURCES,
     FILE_SOURCES,
     SF_SOURCES,
     SISTRIX_SOURCES,
@@ -45,9 +46,6 @@ from source_adapters import (
 
 
 CONFIG_KEY_BY_SOURCE = {
-    "AH-BL": "ahrefs_backlinks",
-    "AH-RD": "ahrefs_refdomains",
-    "AH-BB": "ahrefs_broken_backlinks",
     "GSC-GAI": "gsc_generative_ai_export",
     "DJ": "dejan",
 }
@@ -244,6 +242,23 @@ def aggregate_sentiment(results: list[dict[str, Any]], catalog_entry: dict[str, 
     }, artifacts
 
 
+def ahrefs_plan_problem(plan: dict[str, Any] | None, limits: dict[str, int]) -> str | None:
+    """Return the required user action, or None when the unit plan permits collection."""
+    if not plan:
+        return "Generate and embed the Ahrefs unit plan before collection."
+    if plan.get("transport") != "mcp" or plan.get("limits") != limits:
+        return "Regenerate the Ahrefs unit plan from the row limits of this run's config."
+    upper = (plan.get("total_unit_bounds") or {}).get("upper")
+    available = plan.get("units_available")
+    if upper is None or available is None:
+        return "Read the remaining Ahrefs units and regenerate the unit plan with an upper bound."
+    if upper > available:
+        return f"The Ahrefs upper bound of {upper} units exceeds the {available} available; lower the row limits in a new revision."
+    if plan.get("confirmed_by_user") is not True:
+        return f"Show the user the Ahrefs plan (up to {upper} units) and regenerate it with --confirmed only after approval."
+    return None
+
+
 def source_set_hash(artifacts: list[dict[str, Any]]) -> str:
     identity = sorted(
         ({key: item[key] for key in ("source_code", "sha256", "schema_fingerprint", "record_count", "valid_empty")}
@@ -258,6 +273,7 @@ def main() -> int:
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--sf-probe", type=Path)
     parser.add_argument("--sistrix-probe", type=Path)
+    parser.add_argument("--ahrefs-probe", type=Path)
     parser.add_argument("--input-root", action="append", default=[], type=Path)
     parser.add_argument("--valid-empty", action="append", default=[], choices=FILE_SOURCES)
     args = parser.parse_args()
@@ -293,6 +309,7 @@ def main() -> int:
         for server, path, expected_sources in (
             ("screaming_frog", args.sf_probe, SF_SOURCES),
             ("sistrix", args.sistrix_probe, SISTRIX_SOURCES),
+            ("ahrefs", args.ahrefs_probe, AHREFS_SOURCES),
         ):
             if path is None:
                 for source_code in expected_sources:
@@ -393,6 +410,16 @@ def main() -> int:
                 check["blocking"] = True
                 check["action"] = "Regenerate the SISTRIX request plan: only MCP calls, which use zero API credits, are allowed."
             check["details"]["sistrix_cost_plan"] = plan
+        manifest["ahrefs_unit_plan"] = None
+        if args.ahrefs_probe:
+            plan = load_document(args.ahrefs_probe.resolve()).get("cost_plan")
+            manifest["ahrefs_unit_plan"] = plan
+            check = by_code["AH-BL"]
+            action = ahrefs_plan_problem(plan, config["ahrefs"])
+            if action:
+                check["blocking"] = True
+                check["action"] = action
+            check["details"]["ahrefs_unit_plan"] = plan
         manifest["record_gaps"] = gaps
         blockers = [check for check in checks if check["blocking"]]
         if manifest["source_set_sha256"] is None and all_source_artifacts_present and not blockers:

@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": [
     "schema_version", "client_id", "brand", "domain", "country", "language",
-    "report_language", "crawl", "sistrix", "inputs"
+    "report_language", "crawl", "sistrix", "ahrefs", "inputs"
   ],
   "properties": {
     "schema_version": {"const": 1},
@@ -44,17 +44,23 @@
         "country": {"type": "string", "pattern": "^[a-z]{2}$"}
       }
     },
+    "ahrefs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_backlink_rows", "max_refdomain_rows", "max_broken_rows"],
+      "properties": {
+        "max_backlink_rows": {"type": "integer", "minimum": 1},
+        "max_refdomain_rows": {"type": "integer", "minimum": 1},
+        "max_broken_rows": {"type": "integer", "minimum": 1}
+      }
+    },
     "inputs": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "ahrefs_backlinks", "ahrefs_refdomains", "ahrefs_broken_backlinks",
         "dejan", "sistrix_sentiment_mhtml", "gsc_generative_ai_export"
       ],
       "properties": {
-        "ahrefs_backlinks": {"$ref": "#/$defs/nullablePath"},
-        "ahrefs_refdomains": {"$ref": "#/$defs/nullablePath"},
-        "ahrefs_broken_backlinks": {"$ref": "#/$defs/nullablePath"},
         "dejan": {"$ref": "#/$defs/nullablePath"},
         "sistrix_sentiment_mhtml": {
           "type": "array",

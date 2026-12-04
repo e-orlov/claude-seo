@@ -7,7 +7,7 @@
   "required": [
     "package_type", "schema_version", "run_id", "revision", "state",
     "created_at", "updated_at", "config", "contract", "source_set_sha256",
-    "source_checks", "artifacts", "mcp_probes", "sistrix_cost_plan",
+    "source_checks", "artifacts", "mcp_probes", "sistrix_cost_plan", "ahrefs_unit_plan",
     "record_gaps", "blocking_actions", "events", "manifest_sha256"
   ],
   "properties": {
@@ -61,6 +61,7 @@
     "artifacts": {"type": "array", "items": {"$ref": "#/$defs/artifact"}},
     "mcp_probes": {"type": "array", "items": {"$ref": "#/$defs/probe"}},
     "sistrix_cost_plan": {"type": ["object", "null"]},
+    "ahrefs_unit_plan": {"type": ["object", "null"]},
     "record_gaps": {"type": "array", "items": {"type": "object"}},
     "blocking_actions": {"type": "array", "items": {"type": "string", "minLength": 1}},
     "events": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/event"}},
@@ -106,7 +107,7 @@
       "additionalProperties": false,
       "required": ["server", "package_path", "package_sha256", "adapter_version", "captured_at", "verified"],
       "properties": {
-        "server": {"enum": ["screaming_frog", "sistrix"]},
+        "server": {"enum": ["screaming_frog", "sistrix", "ahrefs"]},
         "package_path": {"type": "string", "minLength": 1},
         "package_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
         "adapter_version": {"type": "integer", "minimum": 1},

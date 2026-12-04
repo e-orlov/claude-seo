@@ -25,9 +25,9 @@
 | `GSC-SA` | Google Search Console Search Analytics API | Дата, query, page, country, device, search appearance, clicks, impressions, CTR, position | Это Google Search data; используем только реально возвращённые измерения |
 | `GSC-UI` | Google Search Console URL Inspection API | Verdict, coverage/index state, user/Google canonical, crawl/fetch и связанные inspection-поля | Правило аудита: до 2 000 URL; при большем сайте анализируется максимум 2 000 URL |
 | `GSC-GAI` | Экспорт Generative AI Performance Report из Search Console | Generative-AI impressions, pages, countries, devices и временная динамика, присутствующие в файле | Файловый snapshot/export, не API-поток |
-| `AH-BL` | Ahrefs Backlinks export | Backlink-level поля: referring/target URL, anchor, link attributes и остальные включённые в экспорт метрики | Анализ ограничен датой и составом выгрузки |
-| `AH-RD` | Ahrefs Referring Domains export | Domain-level backlink profile и метрики referring domains | Не заменяет анализ нессылочных brand mentions |
-| `AH-BB` | Ahrefs Broken Backlinks export | Входящие ссылки на недоступные целевые URL, anchors, referring pages и доступные authority-поля | Полнота соответствует экспорту Ahrefs |
+| `AH-BL` | Ahrefs MCP `site-explorer-all-backlinks` | Backlink-level поля: referring/target URL, anchor, link attributes, рейтинги, язык и даты | Не более одной ссылки на referring domain и не более заданного лимита строк |
+| `AH-RD` | Ahrefs MCP `site-explorer-referring-domains` | Domain-level backlink profile и метрики referring domains | Ограничен лимитом строк; не заменяет анализ нессылочных brand mentions |
+| `AH-BB` | Ahrefs MCP `site-explorer-broken-backlinks` | Входящие ссылки на недоступные целевые URL, anchors, referring pages и authority-поля | Полнота соответствует отчёту Ahrefs в пределах лимита строк |
 | `SX-M` | SISTRIX `ai.models` | Актуальный перечень доступных AI-моделей и их кодов | Наличие модели в справочнике не гарантирует строки по каждому бренду |
 | `SX-O` | SISTRIX `ai.check.overview` | Scope, `prompt_count`, разбивки по модели и стране для mentions/citations/combined | Это число обнаруженных промптов, а не доля от всех релевантных пользовательских запросов |
 | `SX-C` | SISTRIX `ai.check.competitors` | Список брендов-конкурентов в том же AI environment с фильтрами model/country | API документирует список брендов, но не полноценный конкурентный SOV denominator |

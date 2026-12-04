@@ -12,7 +12,7 @@
   "properties": {
     "package_type": {"const": "geo_mcp_probe"},
     "schema_version": {"const": 1},
-    "server": {"enum": ["screaming_frog", "sistrix"]},
+    "server": {"enum": ["screaming_frog", "sistrix", "ahrefs"]},
     "adapter_version": {"type": "integer", "minimum": 1},
     "captured_at": {"type": "string", "format": "date-time"},
     "scope": {
@@ -26,7 +26,7 @@
       }
     },
     "calls": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/call"}},
-    "source_results": {"type": "array", "minItems": 6, "maxItems": 6, "items": {"$ref": "#/$defs/sourceResult"}},
+    "source_results": {"type": "array", "minItems": 3, "maxItems": 6, "items": {"$ref": "#/$defs/sourceResult"}},
     "cost_plan": {"type": ["object", "null"]},
     "verification": {
       "type": "object",

@@ -27,8 +27,9 @@ Ein Git-Repo mit dem kompletten Werkzeugkasten wurde bereits vorbereitet:
   Dateien und Screaming Frog per eigenem MCP-Server (inklusive GSC-, GA4- und
   PageSpeed-Insights/CrUX-Feldern, wenn diese APIs direkt in Screaming Frog
   verbunden sind). SISTRIX- und Ahrefs-MCP nur auf ausdrückliche Anfrage; der
-  GEO-Workflow `/seo-geo-audit` nutzt SISTRIX MCP für seine `SX-*`-Quellen,
-  darunter ein SISTRIX-Sentiment-Export als `.mhtml`. Keine sonstigen Live-APIs,
+  GEO-Workflow `/seo-geo-audit` nutzt SISTRIX MCP für seine `SX-*`-Quellen und
+  Ahrefs MCP für die Backlink-Quellen `AH-*`; dazu kommt ein
+  SISTRIX-Sentiment-Export als `.mhtml`. Keine sonstigen Live-APIs,
   chrome-devtools nicht als Standard-Datenquelle. Maßgeblich ist der Wortlaut in
   `CLAUDE.md`.
 - `global/CLAUDE.md` — projektübergreifende Policy (DuckDB-Staging-Regel,

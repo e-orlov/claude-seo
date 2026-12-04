@@ -1,5 +1,5 @@
 catalog_version: 1.0.0
-catalog_fingerprint: 401f387b1d525cd6711d9e3578f3bfd491d22e9ec29a9735f0ba39748499e0ca
+catalog_fingerprint: 11c936ebce62e6f4a21f85b013bb80a63f08c1a8a79832d08c476efcdd6e7a04
 source_count: 18
 all_sources_required: true
 source_order:
@@ -386,17 +386,19 @@ sources:
   - successful_extraction
   valid_empty_policy: zero rows are valid only after every source-level gate passes
 - source_code: AH-BL
-  label: Ahrefs Backlinks export
-  transport: uploaded_file
-  artifact_kind: tabular_export
-  grain: one exported backlink record
+  label: Ahrefs backlinks
+  transport: ahrefs_mcp
+  artifact_kind: mcp_extraction
+  grain: one returned backlink record, at most one per referring domain
   scope_fields:
   - target_domain
-  - export_timestamp
+  - target_mode
+  - request_timestamp
   freshness_class: visibility_30d
-  preflight_probe: header signature, target-domain, row-count and export-date validation
+  preflight_probe: one-row site-explorer-all-backlinks read for the approved target
   limitations:
-  - bounded_to_exported_rows_and_fields
+  - bounded_to_returned_rows_and_selected_fields
+  - one_backlink_per_referring_domain
   required: true
   required_for:
   - O01
@@ -418,16 +420,18 @@ sources:
   - successful_extraction
   valid_empty_policy: zero rows are valid only after every source-level gate passes
 - source_code: AH-RD
-  label: Ahrefs Referring Domains export
-  transport: uploaded_file
-  artifact_kind: tabular_export
-  grain: one exported referring-domain record
+  label: Ahrefs referring domains
+  transport: ahrefs_mcp
+  artifact_kind: mcp_extraction
+  grain: one returned referring-domain record
   scope_fields:
   - target_domain
-  - export_timestamp
+  - target_mode
+  - request_timestamp
   freshness_class: visibility_30d
-  preflight_probe: header signature, target-domain, row-count and export-date validation
+  preflight_probe: one-row site-explorer-referring-domains read for the approved target
   limitations:
+  - bounded_to_returned_rows_and_selected_fields
   - does_not_measure_unlinked_brand_mentions
   required: true
   required_for:
@@ -449,17 +453,18 @@ sources:
   - successful_extraction
   valid_empty_policy: zero rows are valid only after every source-level gate passes
 - source_code: AH-BB
-  label: Ahrefs Broken Backlinks export
-  transport: uploaded_file
-  artifact_kind: tabular_export
-  grain: one exported broken-backlink record
+  label: Ahrefs broken backlinks
+  transport: ahrefs_mcp
+  artifact_kind: mcp_extraction
+  grain: one returned backlink to a broken target page
   scope_fields:
   - target_domain
-  - export_timestamp
+  - target_mode
+  - request_timestamp
   freshness_class: visibility_30d
-  preflight_probe: header signature, target-domain, row-count and export-date validation
+  preflight_probe: one-row site-explorer-broken-backlinks read for the approved target
   limitations:
-  - bounded_to_ahrefs_broken_backlink_export
+  - bounded_to_returned_rows_of_the_ahrefs_broken_backlink_report
   required: true
   required_for:
   - O06

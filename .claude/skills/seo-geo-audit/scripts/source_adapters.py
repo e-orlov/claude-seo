@@ -35,24 +35,6 @@ def norm(value: str) -> str:
 
 
 ALIASES = {
-    "referring_url": {
-        "referring_page_url", "referring_url", "source_url", "verweisende_seite_url",
-        "verweisende_url", "url_der_verweisenden_seite", "ссылающаяся_страница_url",
-    },
-    "referring_domain": {
-        "referring_domain", "referring_domains", "verweisende_domain", "verweisende_domains",
-        "ссылающийся_домен",
-    },
-    "target_url": {
-        "target_url", "target", "destination_url", "link_url", "broken_target_url",
-        "ziel_url", "zielseite", "url_zielseite", "целевая_страница_url",
-    },
-    "http_status": {
-        "http_code", "status_code", "http_status", "target_http_code", "broken_status",
-        "http_statuscode", "statuscode", "код_http",
-    },
-    "lost_date": {"lost", "lost_date", "link_lost", "verloren", "verlustdatum", "дата_потери"},
-    "backlinks": {"backlinks", "backlink_count", "links", "ruckverweise", "обратные_ссылки"},
     "date": {"date", "day", "datum", "дата"},
     "page": {"page", "url", "landing_page", "seite", "страница"},
     "country": {"country", "land", "страна"},
@@ -64,18 +46,12 @@ ALIASES = {
 
 
 SIGNATURES = {
-    "AH-BL": {"all": {"referring_url", "target_url"}, "any": set()},
-    "AH-RD": {"all": {"referring_domain"}, "any": set()},
-    "AH-BB": {"all": {"referring_url", "target_url"}, "any": {"http_status", "lost_date"}},
     "GSC-GAI": {"all": {"date", "impressions"}, "any": {"page", "country", "device"}},
     "DJ": {"all": {"agent", "access"}, "any": set()},
 }
 
 
 FILENAME_HINTS = {
-    "AH-BL": ("backlink", "backlinks"),
-    "AH-RD": ("referring domain", "refdomains", "referring_domains"),
-    "AH-BB": ("broken backlink", "broken_backlink", "broken-backlink"),
     "GSC-GAI": ("generative", "gen ai", "gen_ai", "gai"),
     "DJ": ("dejan", "agent", "crawlability"),
 }
@@ -151,8 +127,6 @@ def classify_headers(headers: list[str], filename: str = "") -> list[dict[str, A
         hit_count = len(signature["all"] & present) + (1 if signature["any"] & present else 0)
         complete, missing = signature_match(source_code, mapping)
         filename_hit = any(hint.replace("_", " ") in name for hint in FILENAME_HINTS[source_code])
-        if source_code == "AH-BL" and "broken" in name:
-            filename_hit = False
         score = hit_count / required_count + (0.2 if filename_hit else 0.0)
         candidates.append({
             "source_code": source_code,
@@ -376,7 +350,7 @@ def inspect_tabular(
         mapping = header_mapping(headers)
         signature_ok, missing = signature_match(source_code, mapping)
         content_scope_match = file_contains_domain(path, expected_domain)
-        contains_scope_column = bool({"target_url", "page"} & set(mapping)) and row_count > 0
+        contains_scope_column = "page" in mapping and row_count > 0
         if contains_scope_column:
             scope_status = "match" if content_scope_match else "mismatch"
             scope_method = "content_match" if content_scope_match else "content_contradiction"

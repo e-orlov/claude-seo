@@ -2,7 +2,7 @@
 name: seo-geo-audit
 description: >
   Run a standalone evidence-led GEO audit from Screaming Frog MCP, SISTRIX MCP,
-  mandatory Ahrefs/Dejan/GSC/SISTRIX-Sentiment files, and automatic URL
+  Ahrefs MCP, mandatory Dejan/GSC/SISTRIX-Sentiment files, and automatic URL
   clustering. Produces a validated analysis package for all 129 canonical GEO
   factors without assigning traffic lights or report priorities.
 user-invocable: true
@@ -75,8 +75,9 @@ valid-empty rules and the required user actions.
 
 1. Validate or create the audit config; ask only for missing brand, domain,
    country, language, model scope, or file locations.
-2. Perform harmless real reads against Screaming Frog MCP and SISTRIX MCP.
-3. Produce the SISTRIX request/credit plan before full collection.
+2. Perform harmless real reads against Screaming Frog, SISTRIX and Ahrefs MCP.
+3. Produce the SISTRIX request plan and the Ahrefs unit plan, and get the user's
+   approval of the Ahrefs units before full collection.
 4. Fingerprint and validate all mandatory file inputs, including MHTML as MIME.
 5. Create or resume the run by config/source hashes; keep one DuckDB writer.
 6. Ingest immutable raw references, staging, canonical and derived layers.
@@ -108,11 +109,18 @@ valid-empty rules and the required user actions.
    fixtures in a client run.
 3. Run `scripts/estimate_sistrix_cost.py` and show its lower/expected/upper
    request and credit bounds before full collection.
-4. Build the two response-anchored probe drafts, then run
-   `scripts/inspect_mcp_probe.py` for Screaming Frog and SISTRIX.
-5. Run `scripts/preflight.py --manifest <run-manifest.json> --sf-probe <...>
-   --sistrix-probe <...>`, adding `--input-root` for uploaded directories/ZIPs.
-6. Show the complete 18-row source checklist and every blocking action from the
+4. Read the remaining Ahrefs units and the current `site-explorer-backlinks-stats`
+   totals, then run `scripts/estimate_ahrefs_units.py --config
+   <config.normalized.json> --live-refdomains <n> --units-available <n>
+   --output <plan.json>`. Show the user the expected and upper units and the row
+   limits. Rerun with `--confirmed` only after an explicit yes in chat.
+5. Build the three response-anchored probe drafts, then run
+   `scripts/inspect_mcp_probe.py` for Screaming Frog, SISTRIX and Ahrefs (the
+   latter two with `--cost-plan`).
+6. Run `scripts/preflight.py --manifest <run-manifest.json> --sf-probe <...>
+   --sistrix-probe <...> --ahrefs-probe <...>`, adding `--input-root` for
+   uploaded directories/ZIPs.
+7. Show the complete 18-row source checklist and every blocking action from the
    manifest. Do not proceed to collection unless the state is `READY` or
    `READY_WITH_GAPS`.
 
@@ -120,7 +128,7 @@ To diagnose one blocked upload on its own, run `scripts/inspect_file.py
 --source-code <code> --input <file> --domain <domain> --output <result.json>`
 (`SX-SENT` also needs `--brand`).
 
-If this Claude environment does not expose either MCP, preserve the resumable
+If this Claude environment does not expose one of the three MCP servers, preserve the resumable
 manifest and stop with the exact connection action. Availability cannot be
 simulated from documentation or tool names.
 
@@ -134,6 +142,9 @@ simulated from documentation or tool names.
 - SISTRIX prompt counts describe the observed SISTRIX corpus, not all relevant
   user prompts.
 - Do not join prompt/answer rows to source URLs without a documented common key.
+- Ahrefs rows are bounded by the configured limits and backlinks are one per
+  referring domain; when a read returns as many rows as its limit, record the
+  source as a partial sample.
 - Site-declared Brand Truth supports consistency checks, not independent legal
   or factual verification.
 - Dejan shows access configuration, not actual bot visits.
