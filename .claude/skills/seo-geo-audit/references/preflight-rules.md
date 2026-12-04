@@ -43,6 +43,11 @@ For `crawl_14d`, a snapshot older than 14 days is stale. For
 data is assessed against its requested period rather than the age of its oldest
 row.
 
+Preflight is deliberately stricter than the scoring policy: a stale snapshot
+does not pass the gate. The lower confidence steps in
+`freshness_thresholds_days` apply only to data that passed preflight and aged
+before evaluation; they do not permit starting a run on stale data.
+
 The file adapter records filesystem modification time as the immutable saved
 artifact snapshot when no internal export time exists. Later staging must keep
 an internal date range separately if the export contains one.

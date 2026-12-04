@@ -184,7 +184,7 @@ def create_probe(root: Path, server: str, partial_code: str | None = None) -> Pa
         "scope": {"domain": "example.com", "country": "de" if server == "sistrix" else None, "models": ["chatgpt", "aio"] if server == "sistrix" else []},
         "calls": calls,
         "source_results": results,
-        "cost_plan": build_plan("mcp", 2, None, {}) if server == "sistrix" else None,
+        "cost_plan": build_plan(2, None, {}) if server == "sistrix" else None,
         "verification": {"passed": True, "verified_at": now(), "checks_run": 1, "failures": []},
         "package_sha256": "0" * 64,
     }
@@ -336,7 +336,7 @@ class PreflightRuntimeTests(unittest.TestCase):
             self.assertEqual(len(result["check"]["details"]["sheet_profiles"]), 3)
 
     def test_cost_plan_keeps_unknown_upper_bound(self) -> None:
-        plan = build_plan("mcp", 2, None, {})
+        plan = build_plan(2, None, {})
         self.assertEqual(plan["total_credit_bounds"], {"lower": 0, "expected": 0, "upper": 0})
         self.assertEqual(plan["total_request_bounds"]["lower"], 10)
         self.assertIsNone(plan["total_request_bounds"]["upper"])

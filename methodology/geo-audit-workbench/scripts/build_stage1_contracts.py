@@ -392,7 +392,7 @@ def build_contract_fixtures(
         "language": "de",
         "report_language": "de",
         "crawl": {"expected_scope": "example.com", "include_subdomains": False},
-        "sistrix": {"connection_mode": "mcp", "models": "all_available", "country": "de", "direct_api_fallback": False, "max_credit_cost": None},
+        "sistrix": {"models": "all_available", "country": "de"},
         "gsc_url_inspection": {"max_urls": 2000, "selection": "cluster_stratified"},
         "clustering": {
             "auto_invoke": True,

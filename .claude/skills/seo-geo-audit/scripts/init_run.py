@@ -60,11 +60,8 @@ def template() -> dict[str, Any]:
         "report_language": "de",
         "crawl": {"expected_scope": None, "include_subdomains": False},
         "sistrix": {
-            "connection_mode": "mcp",
             "models": "all_available",
             "country": None,
-            "direct_api_fallback": False,
-            "max_credit_cost": None,
         },
         "gsc_url_inspection": {"max_urls": 2000, "selection": "cluster_stratified"},
         "clustering": {

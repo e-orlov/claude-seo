@@ -21,7 +21,6 @@ from preflight_common import atomic_write_json, utc_now
 
 
 ENDPOINTS = ["ai.models", "ai.check.overview", "ai.check.competitors", "ai.check.prompts", "ai.check.prompts.count", "ai.check.sources"]
-PER_ENTRY = {"ai.check.competitors", "ai.check.prompts", "ai.check.prompts.count", "ai.check.sources"}
 DOCS = {
     "mcp": "https://www.sistrix.com/api/connection-to-chatbot-ai/technical-information-mcp/",
     "limits": "https://www.sistrix.com/api/limitations/",
@@ -63,7 +62,7 @@ def add_bound(values: list[int | None]) -> int | None:
     return None if any(value is None for value in values) else sum(value for value in values if value is not None)
 
 
-def build_plan(transport: str, model_count: int, page_size: int | None, counts: dict[str, dict[str, int | None]]) -> dict[str, Any]:
+def build_plan(model_count: int, page_size: int | None, counts: dict[str, dict[str, int | None]]) -> dict[str, Any]:
     endpoint_plan = []
     request_bounds: dict[str, list[int | None]] = {key: [] for key in ("lower", "expected", "upper")}
     credit_bounds: dict[str, list[int | None]] = {key: [] for key in ("lower", "expected", "upper")}
@@ -82,17 +81,7 @@ def build_plan(transport: str, model_count: int, page_size: int | None, counts: 
                 requests = loops if bound == "lower" and estimate is None else (
                     None if estimate is None or page_size is None else loops * pages(estimate, page_size)
                 )
-            if transport == "mcp":
-                credits = 0
-            elif endpoint == "ai.models":
-                credits = 0
-            elif endpoint == "ai.check.overview":
-                credits = 10
-            elif endpoint in PER_ENTRY:
-                estimate = row_bounds.get(bound)
-                credits = None if estimate is None else loops * estimate
-            else:
-                credits = None
+            credits = 0
             endpoint_requests[bound] = requests
             endpoint_credits[bound] = credits
             request_bounds[bound].append(requests)
@@ -110,24 +99,20 @@ def build_plan(transport: str, model_count: int, page_size: int | None, counts: 
         "plan_type": "sistrix_request_credit_plan",
         "schema_version": 1,
         "created_at": utc_now(),
-        "transport": transport,
+        "transport": "mcp",
         "model_count": model_count,
         "page_size": page_size,
         "endpoints": endpoint_plan,
         "total_request_bounds": totals_requests,
         "total_credit_bounds": totals_credits,
-        "credit_precision": "exact_zero_for_mcp" if transport == "mcp" else (
-            "bounded" if totals_credits["upper"] is not None else "upper_bound_not_proven"
-        ),
+        "credit_precision": "exact_zero_for_mcp",
         "rate_plan": {
             "documented_max_requests_per_minute": 300,
             "documented_minimum_interval_ms": 300,
             "retry_429": "respect server retry/reset signal; do not tighten the interval",
         },
         "assumptions": [
-            "MCP requests consume zero API credits according to the official SISTRIX MCP documentation checked on 2026-09-15."
-            if transport == "mcp" else
-            "Direct API overview costs 10 credits; listed result endpoints cost 1 credit per returned entry.",
+            "MCP requests consume zero API credits according to the official SISTRIX MCP documentation checked on 2026-09-15.",
             "A null expected or upper value is intentional: pagination/returned-entry volume was not proven.",
             "Request bounds count planned calls, not latency, fair-use capacity, or guaranteed successful responses.",
         ],
@@ -137,7 +122,6 @@ def build_plan(transport: str, model_count: int, page_size: int | None, counts: 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--transport", choices=["mcp", "direct_api"], required=True)
     parser.add_argument("--model-count", type=int, required=True)
     parser.add_argument("--page-size", type=int)
     parser.add_argument("--endpoint-counts", type=Path)
@@ -148,7 +132,7 @@ def main() -> int:
             raise ValueError("model-count must be >= 1")
         if args.page_size is not None and args.page_size < 1:
             raise ValueError("page-size must be >= 1")
-        plan = build_plan(args.transport, args.model_count, args.page_size, load_counts(args.endpoint_counts))
+        plan = build_plan(args.model_count, args.page_size, load_counts(args.endpoint_counts))
         atomic_write_json(args.output.resolve(), plan)
         print(json.dumps({
             "status": "PASS",

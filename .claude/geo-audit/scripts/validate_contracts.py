@@ -415,8 +415,9 @@ def apply_mutation(
     elif target_name == "report_package" and operation == "add_yellow_summary":
         target["summary"].append({
             "block_id": selector[0], "factor_id": selector, "status": "yellow", "priority": "P2",
-            "formulation": "synthetic", "why_important": "synthetic", "why_red": "synthetic",
-            "recommendation": "synthetic", "evidence_ids": ["E-0001"],
+            "formulation": "synthetic", "betroffenheit": "limited", "coverage_rate": 1.0,
+            "why_important": "synthetic", "why_red": "synthetic",
+            "recommendation": "synthetic", "evidence_ids": ["GEO-E0001"],
         })
     else:
         raise ContractFailure(f"Unsupported mutation {case['case_id']}")

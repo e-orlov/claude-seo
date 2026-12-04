@@ -236,11 +236,8 @@ crawl:
   include_subdomains: false
 
 sistrix:
-  connection_mode: mcp
   models: all_available
   country: de
-  direct_api_fallback: false
-  max_credit_cost: null
 
 gsc_url_inspection:
   max_urls: 2000
@@ -344,14 +341,7 @@ Skill проверяет:
 
 При текущем MCP-режиме оценка API credits фиксируется как 0 только если это подтверждено актуальной документацией или ответом сервиса на дату запуска. Одновременно показывается плановое число MCP requests, поскольку нулевая credit cost не означает отсутствие rate/fair-use limits.
 
-Если включён прямой API fallback, skill:
-
-- делает минимальный репрезентативный запрос;
-- считывает реально возвращённое поле credits used;
-- определяет количество страниц/итераций для каждого endpoint;
-- выдаёт lower bound, expected и upper bound;
-- требует подтверждение пользователя, если upper bound выше max_credit_cost;
-- не выдаёт точную сумму, если pagination или стоимость endpoint не доказаны.
+SISTRIX читается только через MCP; пути через прямой API нет.
 
 ### 8.4 Проверка файлов
 
@@ -758,8 +748,8 @@ limitations:
 
 Во время расчётов используются UUID. После прохождения data-quality gate skill:
 
-1. блокирует реестр;
-2. резервирует следующий непрерывный диапазон **E-NNNN**;
+1. берёт lock текущего run;
+2. выдаёт непрерывный диапазон **GEO-E####**, уникальный внутри run (общий реестр `clients/evidence_registry.md` не используется);
 3. сопоставляет UUID с final IDs;
 4. обновляет factors, findings и recommendations;
 5. запрещает повторное использование ID;
@@ -1016,12 +1006,9 @@ Overall status:
 
 Summary содержит:
 
-1. scope, дата, brand/domain/country;
-2. общий traffic light;
-3. traffic light шести блоков;
-4. counts red/yellow/green/ND/NA и coverage;
-5. **только красные findings**;
-6. ограничения, которые меняют интерпретацию красных findings.
+1. общий traffic light;
+2. traffic light шести блоков;
+3. **только красные findings**.
 
 Таблица красных findings:
 
@@ -1046,20 +1033,10 @@ Summary содержит:
 - cluster-scoped rows показывают `affected/analyzed`, процент, cluster label либо raw prefix и coverage;
 - при вложенных prefixes report не суммирует parent и child counts;
 - evidence number всегда последняя колонка;
-- при нескольких evidence используются компактные IDs, а детали вынесены в appendix;
+- при нескольких evidence используются компактные IDs;
 - длинные URL не перегружают основную таблицу.
 
-### 22.3 Приложения
-
-- методология и границы;
-- source coverage;
-- scoring legend;
-- evidence register;
-- cluster coverage;
-- GSC sampling;
-- SISTRIX request scope;
-- limitations;
-- action roadmap, сгруппированный по root cause, priority, effort и validation method.
+Приложений у отчёта нет: он состоит из двух частей.
 
 ## 23. Report rendering
 
@@ -1304,9 +1281,8 @@ Run прерывается и возобновляется:
 ### Этап 6 — GEO report
 
 - report model;
-- Summary red-only;
+- Summary: overall/block lights и red-only таблица;
 - Gesamtbericht 129 rows;
-- appendices;
 - DOCX/PDF renderer;
 - content checks;
 - visual QA.
@@ -1324,7 +1300,7 @@ Run прерывается и возобновляется:
 1. **Решено:** имена — **seo-geo-audit** и **seo-geo-report-generator**.
 2. **Решено:** основной язык отчёта — German по умолчанию, configurable.
 3. **Решено:** обязательные клиентские форматы — DOCX и PDF.
-4. **Решено:** глобальный формат evidence IDs — **E-NNNN**.
+4. **Решено:** формат evidence IDs — **GEO-E####**, локальный для run.
 5. **Решено:** глобальный counter/registry хранится в `clients/evidence_registry.md`; диапазон резервируется атомарно аналитическим skill до handoff.
 6. **Решено:** READY требует source-level gate всех 18 обязательных источников; отсутствующий целый источник блокирует run.
 7. **Решено:** Summary при любых условиях остаётся red-only и сортируется по priority.

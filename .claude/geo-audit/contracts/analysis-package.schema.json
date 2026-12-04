@@ -69,7 +69,7 @@
   "$defs": {
     "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
     "factorId": {"type": "string", "pattern": "^(T|B|C|S|O|M)[0-9]{2}$"},
-    "evidenceId": {"type": "string", "pattern": "^E-[0-9]{4,}$"},
+    "evidenceId": {"type": "string", "pattern": "^GEO-E[0-9]{4,}$"},
     "sourceCode": {"enum": ["SF", "RAW", "REN", "PSI", "GSC-SA", "GSC-UI", "GSC-GAI", "AH-BL", "AH-RD", "AH-BB", "SX-M", "SX-O", "SX-C", "SX-P", "SX-PC", "SX-S", "SX-SENT", "DJ"]},
     "sourceManifestEntry": {
       "type": "object",

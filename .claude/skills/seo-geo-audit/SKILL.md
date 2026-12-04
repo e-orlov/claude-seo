@@ -93,6 +93,8 @@ valid empty export is present only after all source-level gates pass.
     explicit extraction gaps. Attach them to the existing factor evidence,
     then calculate all 129 canonical factor metric records and cluster scopes.
 11. Create evidence, findings and deduplicated recommendation candidates.
+    Evidence IDs are `GEO-E0001` onwards, unique within the run; do not read or
+    write `clients/evidence_registry.md`.
 12. Pass every analysis completion invariant and write the immutable analysis
     package. End the skill.
 

@@ -275,7 +275,7 @@ def main() -> int:
             plan = finalized.get("cost_plan")
             if not isinstance(plan, dict) or plan.get("plan_type") != "sistrix_request_credit_plan":
                 raise PreflightError("SISTRIX probe requires the estimator's request/credit plan")
-            if plan.get("transport") == "mcp" and plan.get("total_credit_bounds") != {"lower": 0, "expected": 0, "upper": 0}:
+            if plan.get("transport") != "mcp" or plan.get("total_credit_bounds") != {"lower": 0, "expected": 0, "upper": 0}:
                 raise PreflightError("MCP credit plan contradicts the documented zero-credit policy")
         finalized["package_type"] = "geo_mcp_probe"
         finalized["schema_version"] = 1

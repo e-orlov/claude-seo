@@ -38,6 +38,10 @@ scoring:
 
 summary:
   title_de: Zusammenfassung
+  status_overview:
+    overall_status: required
+    block_statuses: all_six_blocks
+    source: report_package
   inclusion_rule: factor_status_equals_red
   sort_order:
     - priority_ascending
@@ -49,7 +53,9 @@ summary:
   columns:
     - Block
     - Faktor-ID
+    - Priorität
     - Formulierung
+    - Betroffenheit und Abdeckung
     - Warum wichtig
     - Was ist falsch und warum rot
     - Handlungsempfehlung

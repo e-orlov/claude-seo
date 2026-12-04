@@ -29,9 +29,8 @@
     "sistrix": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["connection_mode", "models", "country", "direct_api_fallback", "max_credit_cost"],
+      "required": ["models", "country"],
       "properties": {
-        "connection_mode": {"enum": ["mcp", "direct_api"]},
         "models": {
           "oneOf": [
             {"const": "all_available"},
@@ -43,9 +42,7 @@
             }
           ]
         },
-        "country": {"type": "string", "pattern": "^[a-z]{2}$"},
-        "direct_api_fallback": {"type": "boolean"},
-        "max_credit_cost": {"type": ["integer", "null"], "minimum": 0}
+        "country": {"type": "string", "pattern": "^[a-z]{2}$"}
       }
     },
     "gsc_url_inspection": {

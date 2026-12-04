@@ -62,7 +62,7 @@
   "$defs": {
     "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
     "factorId": {"type": "string", "pattern": "^(T|B|C|S|O|M)[0-9]{2}$"},
-    "evidenceId": {"type": "string", "pattern": "^E-[0-9]{4,}$"},
+    "evidenceId": {"type": "string", "pattern": "^GEO-E[0-9]{4,}$"},
     "priority": {"enum": ["P0", "P1", "P2", "P3", null]},
     "confidence": {"enum": ["high", "medium", "low", "ND"]},
     "scoredFactor": {
@@ -95,13 +95,15 @@
     "redSummaryItem": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["block_id", "factor_id", "status", "priority", "formulation", "why_important", "why_red", "recommendation", "evidence_ids"],
+      "required": ["block_id", "factor_id", "status", "priority", "formulation", "betroffenheit", "coverage_rate", "why_important", "why_red", "recommendation", "evidence_ids"],
       "properties": {
         "block_id": {"enum": ["T", "B", "C", "S", "O", "M"]},
         "factor_id": {"$ref": "#/$defs/factorId"},
         "status": {"const": "red"},
         "priority": {"enum": ["P0", "P1", "P2", "P3"]},
         "formulation": {"type": "string", "minLength": 1},
+        "betroffenheit": {"enum": ["broad", "material", "limited", "isolated", "none", "ND", "NA"]},
+        "coverage_rate": {"type": "number", "minimum": 0, "maximum": 1},
         "why_important": {"type": "string", "minLength": 1},
         "why_red": {"type": "string", "minLength": 1},
         "recommendation": {"type": "string", "minLength": 1},

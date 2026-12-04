@@ -37,10 +37,7 @@
   "report_language": "de",
   "schema_version": 1,
   "sistrix": {
-    "connection_mode": "mcp",
     "country": "de",
-    "direct_api_fallback": false,
-    "max_credit_cost": null,
     "models": "all_available"
   }
 }

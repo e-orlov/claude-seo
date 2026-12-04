@@ -60,12 +60,10 @@ The selected model set must be contained in the live `ai.models` result. For
 `all_available`, store the exact returned model codes; do not substitute the
 six historically known labels.
 
-SISTRIX documents that MCP calls consume zero API credits. Still record the
-planned number of MCP calls and preserve unknown request upper bounds as null.
-For direct-API fallback, use the documented 10 credits for overview and one
-credit per returned entry where documented. Never turn an unknown page/entry
-count into an exact estimate. Apply at least 300 ms between calls and respect
-429 retry/reset signals.
+SISTRIX is read through MCP only; there is no direct-API path. SISTRIX documents
+that MCP calls consume zero API credits. Still record the planned number of MCP
+calls and preserve unknown request upper bounds as null. Apply at least 300 ms
+between calls and respect 429 retry/reset signals.
 
 Official references:
 

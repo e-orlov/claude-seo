@@ -392,21 +392,9 @@ def main() -> int:
             if plan is None:
                 check["blocking"] = True
                 check["action"] = "Generate and embed the SISTRIX request/credit plan before collection."
-            elif plan.get("transport") != config["sistrix"]["connection_mode"]:
+            elif plan.get("transport") != "mcp" or plan.get("total_credit_bounds") != {"lower": 0, "expected": 0, "upper": 0}:
                 check["blocking"] = True
-                check["action"] = "Regenerate the SISTRIX cost plan for the configured connection mode."
-            elif plan.get("transport") == "mcp" and plan.get("total_credit_bounds") != {"lower": 0, "expected": 0, "upper": 0}:
-                check["blocking"] = True
-                check["action"] = "Correct the MCP cost plan: current official SISTRIX MCP calls use zero API credits."
-            elif plan.get("transport") == "direct_api":
-                upper = (plan.get("total_credit_bounds") or {}).get("upper")
-                maximum = config["sistrix"]["max_credit_cost"]
-                if upper is None:
-                    check["blocking"] = True
-                    check["action"] = "Prove a finite direct-API credit upper bound before collection."
-                elif maximum is not None and upper > maximum:
-                    check["blocking"] = True
-                    check["action"] = f"Direct-API upper bound {upper} exceeds configured max_credit_cost {maximum}; change the limit explicitly or reduce scope."
+                check["action"] = "Regenerate the SISTRIX request plan: only MCP calls, which use zero API credits, are allowed."
             check["details"]["sistrix_cost_plan"] = plan
         manifest["record_gaps"] = gaps
         blockers = [check for check in checks if check["blocking"]]

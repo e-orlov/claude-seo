@@ -43,7 +43,8 @@ Ein Git-Repo mit dem kompletten Werkzeugkasten wurde bereits vorbereitet:
 - `.claude/skills/seo-report-generator/` — der einzige zulässige Report-Renderer
   (`report_renderer.py` + `docx_helpers.py` + `report_config.py`, Python/`python-docx`).
   Jedes `.docx`-Reporting läuft ausschließlich hierüber, kein eigenständiges
-  Report-Script daneben (siehe CLAUDE.md "Report Infrastructure").
+  Report-Script daneben (siehe CLAUDE.md "Report Infrastructure"). Ausnahme ist der
+  GEO-Report: `seo-geo-report-generator` rendert nach seinem eigenen Report-Vertrag.
 
 **Bewusst nicht im Repo** (und das ist beabsichtigt, nicht vergessen):
 - `clients/` — echte Kundendaten aus Audits. Bleiben pro Maschine lokal, nicht geteilt.

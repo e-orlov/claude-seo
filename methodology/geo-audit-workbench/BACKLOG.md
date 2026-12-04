@@ -409,7 +409,7 @@ request с новой версией policy.
 
 - [ ] Создать evidence UUIDs, source hash, locator/query fingerprint, grain,
   numerator/denominator, examples, method version и limitations.
-- [ ] После data-quality gate атомарно выделять финальные E-NNNN.
+- [ ] После data-quality gate атомарно выделять финальные GEO-E####.
 - [ ] Проверить глобальную уникальность и отсутствие recycling evidence ID.
 
 ### GEO-408 — Findings and recommendations
@@ -472,10 +472,9 @@ request с новой версией policy.
 
 ### GEO-601 — Report model
 
-- [ ] Summary: scope, overall/block lights, coverage и только red findings.
+- [ ] Summary: overall/block lights и только red findings.
 - [ ] Gesamtbericht: все 129 факторов с Status, Priority, Confidence,
   Betroffenheit/Abdeckung, rationale, recommendation и evidence.
-- [ ] Добавить appendices источников, методов, limitations и scoring policy.
 
 ### GEO-602 — German wording policy
 

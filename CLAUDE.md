@@ -69,7 +69,7 @@ For ad hoc audits outside these skills, stage the data in DuckDB first (see Data
 - Do not treat missing hreflang fields as an issue unless the site is known to be multilingual.
 - Do not invent source files, rows, columns, URLs, metrics or examples.
 
-## Evidence ID Rule (shared workflow and report generator)
+## Evidence ID Rule (report generator)
 
 Every piece of evidence used in a report built with `seo-report-generator` receives a globally unique `E-NNN` identifier. Registry: `clients/evidence_registry.md` (local only — `clients/` is in `.gitignore`).
 
@@ -79,7 +79,7 @@ Every piece of evidence used in a report built with `seo-report-generator` recei
 4. Never reuse an ID, never assign it from memory, no client-specific prefixes. IDs from before this rule (`SRC…`, `SITE-…`) stay as they are.
 5. Format `E-` + three digits (`E-001`); beyond 999, four digits.
 
-The `seo-helpful-content-audit` run is an exception: it uses its own run-local `HC-E####` records.
+Two workflows are exceptions with their own run-local IDs outside the registry: `seo-helpful-content-audit` uses `HC-E####` records, and the GEO pair (`seo-geo-audit`, `seo-geo-report-generator`) uses `GEO-E####`.
 
 ### Evidenz cell and Issue ID format
 
@@ -124,3 +124,7 @@ These rules apply to every generated `.docx` report.
 - **No unvalidatable hypotheses.** Leave out explanations, observations or interpretations that cannot be proven from the available data — do not mention them, flag them or park them in a "limitations" section.
 - **No "missing data" or "data gaps" sections** and no advice to acquire further tools or sources. If a finding cannot be made because data is missing, do not make it.
 - **No sparse tables.** Do not include a table whose majority of cells are "k. A.", "n/a" or similar; use a short prose summary or omit it.
+
+### Exception: GEO audit report
+
+`seo-geo-report-generator` follows `.claude/geo-audit/contracts/report-contract.yaml` where it differs from the Reporting Rules above: priorities P0–P3 and factor statuses including ND and NA, its own DOCX and PDF rendering, and a full table of all 129 factors even where data is missing. All other reporting rules still apply.
