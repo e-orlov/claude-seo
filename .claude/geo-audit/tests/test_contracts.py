@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import unittest
@@ -50,6 +51,16 @@ class ContractTests(unittest.TestCase):
         after_second = {path: path.read_bytes() for path in GENERATED}
         self.assertEqual(before, after_first)
         self.assertEqual(after_first, after_second)
+
+    def test_contract_extraction_selects_factors(self) -> None:
+        script = GEO_DIR / "scripts" / "show_contract.py"
+        for contract in ("catalog", "policy"):
+            result = subprocess.run(
+                [sys.executable, str(script), contract, "--factor", "T01", "M17"],
+                capture_output=True, encoding="utf-8", check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(re.findall(r"^- factor_id: (\w+)", result.stdout, re.MULTILINE), ["T01", "M17"])
 
 
 if __name__ == "__main__":

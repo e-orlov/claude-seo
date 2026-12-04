@@ -34,6 +34,9 @@ All paths are relative to `.claude/geo-audit/` unless stated otherwise.
 | `scripts/build_scoring_policy.py` and `source/GEO_audit_sources_and_factor_matrix_FINAL.md` | `scripts/build_scoring_policy.py`, `scripts/validate_scoring_policy.py` | `contracts/scoring-matrix.yaml`, `fixtures/scoring-policy/boundary-cases.yaml`, `.claude/skills/seo-geo-report-generator/README.md` |
 | the same factor matrix, the scoring policy or `scripts/build_stage1_contracts.py` | `scripts/build_stage1_contracts.py`, `scripts/validate_contracts.py` | `contracts/source-catalog.yaml`, `contracts/factor-catalog.yaml`, the contract fixtures |
 
+The skills do not load the two large contracts whole.
+`scripts/show_contract.py` prints the global sections or selected factor entries.
+
 Do not edit generated files by hand. `contracts/scoring-rule.schema.json` is
 maintained by hand. A change to a condition, threshold, rubric, priority,
 ceiling, veto or roll-up needs a policy version bump, a written rationale, a new

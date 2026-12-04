@@ -32,15 +32,22 @@ does not collect data or perform new analysis.
 
 ## Load first
 
-Read and validate:
+Read in full:
 
 1. `.claude/geo-audit/contracts/README.md`
 2. `.claude/geo-audit/contracts/analysis-package.schema.json`
-3. `.claude/geo-audit/contracts/factor-catalog.yaml`
-4. `.claude/geo-audit/contracts/scoring-matrix.yaml`
-5. `.claude/geo-audit/contracts/report-contract.yaml`
-6. `.claude/geo-audit/contracts/report-package.schema.json`
-7. this skill's `README.md`, the human-readable policy rendering
+3. `.claude/geo-audit/contracts/report-contract.yaml`
+4. `.claude/geo-audit/contracts/report-package.schema.json`
+5. the global policy sections:
+   `.claude/geo-audit/scripts/show_contract.py policy --globals`
+
+Never read `scoring-matrix.yaml` or `factor-catalog.yaml` as whole files; they
+are too large, and the validator below checks them. While scoring, read factor
+rules in batches of at most four:
+`show_contract.py policy --factor T01 T02 T03 T04` (`policy --list` prints all
+IDs). Score a factor only with its rule in front of you, never from memory. This
+skill's `README.md` is the human-readable rendering of the same policy; do not
+load it.
 
 Run `.claude/geo-audit/scripts/validate_contracts.py`. If it is absent or does
 not return PASS, stop. Then run the skill-local analysis-package validator. If

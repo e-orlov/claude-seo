@@ -41,19 +41,25 @@ Read and validate these runtime contracts before touching client inputs:
 1. `.claude/geo-audit/contracts/README.md`
 2. `.claude/geo-audit/contracts/audit-config.schema.json`
 3. `.claude/geo-audit/contracts/source-catalog.yaml`
-4. `.claude/geo-audit/contracts/factor-catalog.yaml`
-5. `.claude/geo-audit/contracts/analysis-package.schema.json`
-6. `.claude/geo-audit/contracts/duckdb-schema.sql`
+4. `.claude/geo-audit/contracts/analysis-package.schema.json`
+5. `.claude/geo-audit/contracts/duckdb-schema.sql`
+
+Never read `factor-catalog.yaml` or `scoring-matrix.yaml` as whole files; the
+validator below checks them. During factor analysis, read catalog entries in
+batches of at most eight:
+`.claude/geo-audit/scripts/show_contract.py catalog --factor T01 T02`
+(`catalog --list` prints all IDs). Analyse a factor only with its entry in front
+of you, never from memory. The scoring policy is not needed for analysis.
 
 Run `.claude/geo-audit/scripts/validate_contracts.py`. If it is absent or does
 not return PASS, stop: the installed skill is not contract-complete.
 
 For preflight, also read:
 
-7. `references/preflight-rules.md`
-8. `references/mcp-probes.md`
-9. `references/source-adapters.md`
-10. `references/limitations.md`
+6. `references/preflight-rules.md`
+7. `references/mcp-probes.md`
+8. `references/source-adapters.md`
+9. `references/limitations.md`
 
 Before factor analysis, read `references/on-page-observables.md` and apply its
 versioned extraction rules for ToC, H2 count/form, editorial summary, author
