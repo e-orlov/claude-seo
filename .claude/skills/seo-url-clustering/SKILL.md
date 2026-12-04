@@ -371,8 +371,7 @@ memberships.
    URL has several memberships. Never add parent and child counts to get a
    sitewide total; sitewide numbers use distinct `normalized_page_url`.
 2. **Recompute every run.** Rebuild all memberships from the current crawl.
-   Only labels may be reused, never memberships from an earlier run
-   (`recompute_memberships_each_run`).
+   Only labels may be reused, never memberships from an earlier run.
 3. **Label reuse.** For a `normalized_pattern` with a confirmed row in
    `geo_cluster_label_mappings` and an identical `pattern_definition_sha256`,
    reuse `semantic_label` and `business_criticality` without asking again. A
@@ -382,8 +381,8 @@ memberships.
    counts. While confirmations are open the run state is
    `WAITING_FOR_CLUSTER_CONFIRMATION`; do not continue silently with
    `proposed` patterns (this tightens the Step 4 rule for GEO runs).
-5. **Completion.** `unresolved_count` must be exactly 0
-   (`require_zero_unresolved`): every URL has one vertical and one horizontal
+5. **Completion.** `unresolved_count` must be exactly 0:
+   every URL has one vertical and one horizontal
    row, and no semantic slug remains `unclassified_needs_review`. Otherwise
    stop and report the open items; do not hand off.
 6. **Hand-off.** Return `cluster_run_id`, `crawl_universe_sha256`,

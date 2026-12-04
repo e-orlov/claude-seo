@@ -374,15 +374,6 @@ def build_contract_fixtures(
         "report_language": "de",
         "crawl": {"expected_scope": "example.com", "include_subdomains": False},
         "sistrix": {"models": "all_available", "country": "de"},
-        "gsc_url_inspection": {"max_urls": 2000, "selection": "cluster_stratified"},
-        "clustering": {
-            "auto_invoke": True,
-            "build_path_prefix_hierarchy": True,
-            "recompute_memberships_each_run": True,
-            "require_url_type_confirmation": True,
-            "confirmation_scope": "semantic_labels_and_criticality_only",
-            "require_zero_unresolved": True,
-        },
         "inputs": {
             "ahrefs_backlinks": "inputs/ahrefs-backlinks.csv",
             "ahrefs_refdomains": "inputs/ahrefs-refdomains.csv",
@@ -391,7 +382,6 @@ def build_contract_fixtures(
             "sistrix_sentiment_mhtml": ["inputs/sistrix-sentiment.mhtml"],
             "gsc_generative_ai_export": "inputs/gsc-gai.csv",
         },
-        "report": {"output_docx": True, "output_pdf": True},
     }
     write_json(complete_dir / "audit-config.json", config)
 

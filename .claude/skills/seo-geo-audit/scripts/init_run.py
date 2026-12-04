@@ -60,15 +60,6 @@ def template() -> dict[str, Any]:
             "models": "all_available",
             "country": None,
         },
-        "gsc_url_inspection": {"max_urls": 2000, "selection": "cluster_stratified"},
-        "clustering": {
-            "auto_invoke": True,
-            "build_path_prefix_hierarchy": True,
-            "recompute_memberships_each_run": True,
-            "require_url_type_confirmation": True,
-            "confirmation_scope": "semantic_labels_and_criticality_only",
-            "require_zero_unresolved": True,
-        },
         "inputs": {
             "ahrefs_backlinks": None,
             "ahrefs_refdomains": None,
@@ -77,7 +68,6 @@ def template() -> dict[str, Any]:
             "sistrix_sentiment_mhtml": [],
             "gsc_generative_ai_export": None,
         },
-        "report": {"output_docx": True, "output_pdf": True},
     }
 
 

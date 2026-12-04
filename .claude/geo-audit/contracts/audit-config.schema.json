@@ -6,8 +6,7 @@
   "additionalProperties": false,
   "required": [
     "schema_version", "client_id", "brand", "domain", "country", "language",
-    "report_language", "crawl", "sistrix", "gsc_url_inspection", "clustering",
-    "inputs", "report"
+    "report_language", "crawl", "sistrix", "inputs"
   ],
   "properties": {
     "schema_version": {"const": 1},
@@ -45,31 +44,6 @@
         "country": {"type": "string", "pattern": "^[a-z]{2}$"}
       }
     },
-    "gsc_url_inspection": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["max_urls", "selection"],
-      "properties": {
-        "max_urls": {"const": 2000},
-        "selection": {"const": "cluster_stratified"}
-      }
-    },
-    "clustering": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "auto_invoke", "build_path_prefix_hierarchy", "recompute_memberships_each_run",
-        "require_url_type_confirmation", "confirmation_scope", "require_zero_unresolved"
-      ],
-      "properties": {
-        "auto_invoke": {"const": true},
-        "build_path_prefix_hierarchy": {"const": true},
-        "recompute_memberships_each_run": {"const": true},
-        "require_url_type_confirmation": {"const": true},
-        "confirmation_scope": {"const": "semantic_labels_and_criticality_only"},
-        "require_zero_unresolved": {"const": true}
-      }
-    },
     "inputs": {
       "type": "object",
       "additionalProperties": false,
@@ -88,15 +62,6 @@
           "items": {"type": "string", "minLength": 1}
         },
         "gsc_generative_ai_export": {"$ref": "#/$defs/nullablePath"}
-      }
-    },
-    "report": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["output_docx", "output_pdf"],
-      "properties": {
-        "output_docx": {"const": true},
-        "output_pdf": {"const": true}
       }
     }
   },

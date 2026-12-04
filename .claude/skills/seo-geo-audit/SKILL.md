@@ -83,7 +83,9 @@ valid-empty rules and the required user actions.
 7. Normalize URLs and record every non-exact join and confidence cap.
 8. Automatically invoke URL clustering; rebuild all path-prefix memberships
    from the current crawl and reuse only confirmed labels/criticality for an
-   unchanged pattern.
+   unchanged pattern. Then select URLs for GSC URL Inspection: every HTML URL
+   when there are at most 2,000, otherwise a deterministic cluster-stratified
+   selection of at most 2,000 that is never extrapolated as representative.
 9. Calculate raw/rendered HTML parity as a shared method for T16, T17 and S18,
    not as a 130th factor.
 10. Extract the on-page observations defined in

@@ -14,7 +14,7 @@
     "failed_checks": [],
     "passed": true
   },
-  "config_sha256": "bd3c683d07b571e8dfa1fa87588d718e05da96142c04402fa5f18a209b82d970",
+  "config_sha256": "b2aa723ed33e99e1fabc13d5cb8c6b1bbd43e70c710d9217a6900076ba33b4a5",
   "contract": {
     "factor_catalog_fingerprint": "3ac10563160965636731a9cb46e96c303b3c707a058e8cb0858b1f5fbfaf1e5a",
     "factor_catalog_version": "1.0.0",
@@ -1835,7 +1835,7 @@
   "limitations": [
     "Synthetic package validates structure only; it is not an audit result."
   ],
-  "package_sha256": "968b3a3434a5732baa989e89d0ca3db04e590b33087acc531d27bf350b034fb2",
+  "package_sha256": "a100ef0682d18b1b9dec1c24ef66376ff70ffa7b55f9c375e5e544d266da1190",
   "package_type": "geo_analysis_package",
   "policy": {
     "fingerprint": "77da1451409845f6ba53d97f90071c92a4b26cc248f8d6b2bbc5634aaebe89ed",
