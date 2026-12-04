@@ -50,7 +50,8 @@ skill's `README.md` is the human-readable rendering of the same policy; do not
 load it.
 
 Run `.claude/geo-audit/scripts/validate_contracts.py`. If it is absent or does
-not return PASS, stop. Then run the skill-local analysis-package validator. If
+not return PASS, stop. Then run
+`.claude/geo-audit/scripts/validate_analysis_package.py <analysis-package.json>`. If
 version, fingerprint, hashes, source count, factor inventory, evidence or
 completion gate fails, stop with repair actions; never infer a replacement.
 

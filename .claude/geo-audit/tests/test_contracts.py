@@ -3,16 +3,22 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 GEO_DIR = REPO_ROOT / ".claude" / "geo-audit"
+sys.path.insert(0, str(GEO_DIR / "scripts"))
+
+from geo_common import canonical_sha256  # noqa: E402
+
 VALIDATOR = GEO_DIR / "scripts" / "validate_contracts.py"
 BUILDER = GEO_DIR / "scripts" / "build_stage1_contracts.py"
 GENERATED = (
@@ -61,6 +67,33 @@ class ContractTests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(re.findall(r"^- factor_id: (\w+)", result.stdout, re.MULTILINE), ["T01", "M17"])
+
+    def test_analysis_package_check(self) -> None:
+        script = GEO_DIR / "scripts" / "validate_analysis_package.py"
+        fixture = GEO_DIR / "fixtures" / "minimal-complete" / "analysis-package.json"
+        original = json.loads(fixture.read_text(encoding="utf-8"))
+
+        def check(package: dict) -> subprocess.CompletedProcess[str]:
+            package["package_sha256"] = canonical_sha256(package, "package_sha256")
+            with tempfile.TemporaryDirectory() as temporary:
+                path = Path(temporary) / "analysis-package.json"
+                path.write_text(json.dumps(package), encoding="utf-8")
+                return subprocess.run([sys.executable, str(script), str(path)], capture_output=True, text=True, check=False)
+
+        accepted = check(copy.deepcopy(original))
+        self.assertEqual(accepted.returncode, 0, accepted.stderr)
+        mutations = {
+            "another factor catalog fingerprint": lambda p: p["contract"].update(factor_catalog_fingerprint="0" * 64),
+            "unresolved evidence": lambda p: p["factor_results"][0].update(evidence_ids=["GEO-E0001"]),
+            "unresolved recommendation": lambda p: p["factor_results"][0].update(recommendation_ids=["R-T01-001"]),
+            "vertical_row_count": lambda p: p["clustering"].update(vertical_row_count=2),
+        }
+        for expected, mutate in mutations.items():
+            package = copy.deepcopy(original)
+            mutate(package)
+            rejected = check(package)
+            self.assertEqual(rejected.returncode, 1, expected)
+            self.assertIn(expected, rejected.stderr)
 
 
 if __name__ == "__main__":

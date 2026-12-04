@@ -382,6 +382,8 @@ request с новой версией policy.
 - [ ] При большем сайте строить deterministic cluster-stratified selection не
   более 2 000 URL с отдельно помеченными diagnostic/critical additions.
 - [ ] Не экстраполировать diagnostic sample как representative sample.
+- [ ] Проверить выборку тестом на `.claude/geo-audit/fixtures/over-2000-urls/gsc-selection-case.yaml`
+  (сейчас этот fixture не читает ни один тест).
 
 ### GATE C/D — Staging and Clustering
 

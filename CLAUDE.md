@@ -39,8 +39,8 @@ Active skills (all user-invocable; none runs another automatically unless stated
 | Skill | Purpose | Data basis |
 |---|---|---|
 | `seo-helpful-content-audit` | People-first content audit of a URL, URL list or domain | Screaming Frog MCP only; own DuckDB tables `helpful_content_*`; run-local evidence `HC-E####` |
-| `seo-geo-audit` | GEO analysis package (129 factors) | Closed 18-source catalog; explicit invocation only |
-| `seo-geo-report-generator` | Scores and renders a GEO analysis package (DOCX + PDF) | Only the analysis package and `.claude/geo-audit/contracts/`; explicit invocation only |
+| `seo-geo-audit` | GEO analysis package (129 factors); only preflight is implemented in code | Closed 18-source catalog; explicit invocation only |
+| `seo-geo-report-generator` | Scores and renders a GEO analysis package (DOCX + PDF); no scoring or rendering code yet | Only the analysis package and `.claude/geo-audit/contracts/`; explicit invocation only |
 | `seo-url-clustering` | Vertical and horizontal URL clusters from a staged crawl table | DuckDB crawl table; has a "GEO Run Mode" used by `seo-geo-audit` |
 | `seo-report-generator` | Renders confirmed findings as landscape A4 `.docx` | Findings already confirmed in the conversation |
 | `redirect-map-builder` | Redirect map for a migration or URL restructuring | Screaming Frog MCP + DuckDB |

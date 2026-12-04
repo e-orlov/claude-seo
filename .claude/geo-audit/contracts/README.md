@@ -36,6 +36,8 @@ All paths are relative to `.claude/geo-audit/` unless stated otherwise.
 
 The skills do not load the two large contracts whole.
 `scripts/show_contract.py` prints the global sections or selected factor entries.
+`scripts/validate_analysis_package.py` checks a completed analysis package
+against the installed contracts.
 
 Do not edit generated files by hand. `contracts/scoring-rule.schema.json` is
 maintained by hand. A change to a condition, threshold, rubric, priority,

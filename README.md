@@ -107,7 +107,9 @@ recommendation candidates. The report skill later applies the frozen
 deterministic traffic-light/priority policy and renders the dedicated report;
 it cannot read primary sources or improvise scoring.
 
-Implementation status is recorded in
+Implementation status: the contracts, the scoring policy, input preflight and the
+package checks exist as code. Collection, staging, factor analysis, scoring and
+report rendering are described but have no code yet. Open tasks are listed in
 `methodology/geo-backlog.md`. Gate B remains open until harmless
 production reads from the connected Screaming Frog and SISTRIX MCP servers
 validate their actual callable names and response schemas.
