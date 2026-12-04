@@ -23,15 +23,14 @@ sind. Ersetze ihn durch den tatsächlichen Benutzernamen dieses Rechners.
 Ein Git-Repo mit dem kompletten Werkzeugkasten wurde bereits vorbereitet:
 `https://github.com/e-orlov/claude-seo` (öffentliches Repo — Klonen ohne Login möglich). Es enthält:
 
-- `CLAUDE.md` — Projekt-Policy für SEO-Audits im **gemischten Modus**: eine
-  sanktionierte Live-Quelle (Screaming Frog per eigenem MCP-Server für
-  Crawl-Daten — inklusive GSC-, GA4- und PageSpeed-Insights/CrUX-Feldern, wenn
-  diese APIs direkt in Screaming Frog verbunden sind), alles andere dateibasiert
-  (Ahrefs für Backlinks, Semrush-AI-Visibility-`.mhtml`-Exporte für GEO,
-  eigenständige GSC/GA4/WebPageTest/Lighthouse/HAR-Exporte, wenn nicht schon über
-  Screaming Frog mitgeliefert). Keine sonstigen Live-APIs, kein OAuth, kein
-  chrome-devtools als Standard-Datenquelle (nur wenn der Nutzer es explizit für
-  eine konkrete Aufgabe anfragt).
+- `CLAUDE.md` — Projekt-Policy für SEO-Audits. Datenbasis sind hochgeladene
+  Dateien und Screaming Frog per eigenem MCP-Server (inklusive GSC-, GA4- und
+  PageSpeed-Insights/CrUX-Feldern, wenn diese APIs direkt in Screaming Frog
+  verbunden sind). SISTRIX- und Ahrefs-MCP nur auf ausdrückliche Anfrage; der
+  GEO-Workflow `/seo-geo-audit` nutzt SISTRIX MCP für seine `SX-*`-Quellen,
+  darunter ein SISTRIX-Sentiment-Export als `.mhtml`. Keine sonstigen Live-APIs,
+  chrome-devtools nicht als Standard-Datenquelle. Maßgeblich ist der Wortlaut in
+  `CLAUDE.md`.
 - `global/CLAUDE.md` — projektübergreifende Policy (DuckDB-Staging-Regel,
   Humanizer-Pflicht für alle Texte)
 - `global/skills/humanizer/SKILL.md` — Skill, der KI-typische Schreibmuster aus Texten entfernt

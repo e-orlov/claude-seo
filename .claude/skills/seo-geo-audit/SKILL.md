@@ -29,7 +29,6 @@ status, or render a client report.
 ## Invocation boundary
 
 - Run only after the user explicitly invokes `/seo-geo-audit`.
-- Do not invoke `seo-data-foundation` or `seo-file-audit-orchestrator`.
 - Invoke `seo-url-clustering` automatically through the explicit run/table/field
   contract (section "GEO Run Mode" of that skill) after Screaming Frog staging
   succeeds.

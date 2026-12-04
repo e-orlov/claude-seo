@@ -5,7 +5,7 @@ description: >
   generic report_renderer. Derives document structure, section order, table columns
   and cell content from the preceding analysis — no fixed templates, no hardcoded
   columns, no client data in shared infrastructure.
-user-invokable: true
+user-invocable: true
 argument-hint: "[topic]"
 license: MIT
 metadata:

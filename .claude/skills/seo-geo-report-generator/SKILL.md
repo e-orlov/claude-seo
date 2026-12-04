@@ -29,7 +29,6 @@ does not collect data or perform new analysis.
 - Read only the supplied analysis package and `.claude/geo-audit/contracts/`.
 - Do not call Screaming Frog, SISTRIX or another MCP/API; do not open Ahrefs,
   Dejan, GSC, MHTML, crawl HTML, DuckDB or arbitrary notes to fill a gap.
-- Do not use the generic SEO scoring skill or generic report orchestration.
 
 ## Load first
 

@@ -13,7 +13,9 @@ These files are the standalone interface between `seo-geo-audit` and
 | File | Role |
 |---|---|
 | `source-catalog.yaml` | Closed registry of 18 mandatory sources and preflight boundaries |
+| `source-catalog.schema.json` | Schema for the source catalog |
 | `factor-catalog.yaml` | Closed registry of 129 factors and their analysis/evidence contracts |
+| `factor-catalog.schema.json` | Schema for the factor catalog |
 | `scoring-matrix.yaml` | Frozen executable status, confidence, priority and roll-up policy |
 | `scoring-rule.schema.json` | Schema for the scoring policy |
 | `audit-config.schema.json` | User/project configuration contract |

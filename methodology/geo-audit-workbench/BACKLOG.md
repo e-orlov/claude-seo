@@ -2,7 +2,7 @@
 
 Статус: **Stage 2 implemented offline; Gate B awaits live MCP integration**
 
-Рабочая ветка: `work/geo-audit-skills`
+Рабочая ветка: `main`
 
 Целевые skills: `seo-geo-audit`, `seo-geo-report-generator`
 
@@ -357,7 +357,7 @@ request с новой версией policy.
 
 ### GEO-302 — Clustering invocation contract
 
-- [ ] Обновить `seo-url-clustering` так, чтобы он принимал явные run/table/field
+- [x] Обновить `seo-url-clustering` так, чтобы он принимал явные run/table/field
   параметры без `seo-data-foundation` и `seo-file-audit-orchestrator`.
 - [ ] `seo-geo-audit` вызывает clustering автоматически после SF staging.
 - [ ] Пользователь подтверждает только новые/изменившиеся semantic labels и

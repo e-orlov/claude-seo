@@ -8,7 +8,7 @@ description: >
   classification coverage. Works for any site — no site- or industry-specific
   vocabulary is hardcoded. Run standalone via /seo-url-clustering on a crawl
   table already staged in DuckDB.
-user-invokable: true
+user-invocable: true
 argument-hint: "[crawl-table-or-folder]"
 license: MIT
 metadata:
@@ -25,8 +25,8 @@ cluster layers — **vertical** (technical state: status code / indexability)
 and **horizontal** (structural and topical: what kind of page, what
 region/language, what topic or category) — so that findings can be expressed
 as "this affects cluster X (n URLs, y%)" instead of only naming individual
-URLs. This is consistent with the project rule in CLAUDE.md (Scoring
-Principles): URL cluster names in report tables use patterns, not individual
+URLs. This is consistent with the project rule in CLAUDE.md (Reporting
+Rules): URL cluster names in report tables use patterns, not individual
 URLs.
 
 This skill is standalone and user-invocable (`/seo-url-clustering`). It needs
@@ -398,9 +398,8 @@ memberships.
 
 Later analyses may join their findings against `url_clusters_vertical` /
 `url_clusters_horizontal` on `page_url` to express affected scope by cluster
-name (pattern-level) instead of by individual URL, and to feed the
-Cross-Area Priority Matrix's "Affected Scope" dimension more precisely than a
-raw percentage alone. Running this skill is recommended, not a hard gate.
+name (pattern-level) instead of by individual URL. Running this skill is
+recommended, not a hard gate.
 
 ## Basis für erweiterte Cluster mit weiteren Datenquellen
 

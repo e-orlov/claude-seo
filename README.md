@@ -1,32 +1,24 @@
 # SEO Audit Skills for Claude Code
 
 This package contains a project-level `CLAUDE.md` and a modular
-`.claude/skills/` structure for SEO audits. The established shared audit runs in
-mixed mode with Screaming Frog plus file exports. The separately invoked GEO
-workflow has its own closed source contract and additionally uses SISTRIX MCP.
+`.claude/skills/` structure for SEO audits. Work runs through standalone skills,
+each with its own data contract.
 
 ## Core Design
 
-The established shared framework runs in **mixed mode**, not purely file-based:
+The data basis is defined in `CLAUDE.md` (Non-Negotiable Operating Mode), which
+is authoritative. In short:
 
-- **Screaming Frog** — crawl/technical data, either via a live connection to Screaming Frog's own built-in MCP server (`seospider`, port 11435 — the one sanctioned live source) or via uploaded exports. When the GSC, Analytics or PageSpeed Insights APIs are connected within Screaming Frog itself, that connector-enriched data (GSC, GA4, PSI/CrUX fields) rides along on the same crawl — live or exported, same as the rest of the crawl.
-- **Ahrefs** — backlink data via uploaded file exports
-- **Standalone GSC / GA4 / WebPageTest / Lighthouse / HAR exports** — via uploaded file exports, when not already pulled in through a Screaming Frog connector above
+- **Uploaded and local files**, plus artifacts derived from them (for example Ahrefs, GSC, GA4, WebPageTest, Lighthouse or HAR exports)
+- **Screaming Frog MCP** (`seospider`) for live crawl data, including the GSC, Analytics and PageSpeed Insights fields connected within Screaming Frog
+- **SISTRIX MCP and Ahrefs MCP** only when the user explicitly asks for them in the current request
+- **`/seo-geo-audit`** has a closed source list in `.claude/geo-audit/contracts/source-catalog.yaml` and uses SISTRIX MCP for its `SX-*` sources
 
-Infrastructure, not audit data sources: DuckDB MCP for staging/querying tabular data.
+DuckDB MCP is infrastructure for staging and querying tabular data. chrome-devtools
+MCP is not an audit data source; the user may invoke it for a specific one-off
+task, and its output becomes evidence only if the user asks for that.
 
-chrome-devtools MCP is available but not part of the standard audit pipeline — the user invokes it explicitly for a specific one-off task (e.g. a live rendering/layout check), and its output only becomes audit evidence if the user asks for that.
-
-The shared workflow assumes:
-- no OAuth
-- no Google / Ahrefs / Sistrix / Moz / DataForSEO API calls
-- no hidden automation
-- data basis is exactly the mixed set above — not arbitrary live lookups
-
-The explicit `/seo-geo-audit` workflow is a narrow exception: it uses
-Screaming Frog MCP, OAuth-managed SISTRIX MCP and the mandatory uploaded files
-in `.claude/geo-audit/contracts/source-catalog.yaml`. That catalog is the closed
-and authoritative source list for the dedicated workflow.
+Other live APIs, crawlers and hidden automation are not allowed.
 
 ## Included Files
 
@@ -115,7 +107,7 @@ recommendation candidates. The report skill later applies the frozen
 deterministic traffic-light/priority policy and renders the dedicated report;
 it cannot read primary sources or improvise scoring.
 
-Current feature-branch implementation status is recorded in
+Implementation status is recorded in
 `methodology/geo-audit-workbench/BACKLOG.md`. Gate B remains open until harmless
 production reads from the connected Screaming Frog and SISTRIX MCP servers
 validate their actual callable names and response schemas.

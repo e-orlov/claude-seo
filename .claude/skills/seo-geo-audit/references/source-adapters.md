@@ -33,7 +33,7 @@ URLs exist, the adapter also records an in-content domain match.
   row counts and combines complementary GSC dimensions without inventing joins.
 - HTML: only a stored table is parsed; no remote resources are requested.
 - ZIP: extracted only by `extract_zip.py` into a run-specific directory.
-- MHTML: parsed only by `parse_mhtml.py` as MIME `multipart/related`.
+- MHTML: parsed only by `source_adapters.py` as MIME `multipart/related`.
 
 Legacy binary `.xls` is deliberately unsupported. Export it as CSV or XLSX.
 

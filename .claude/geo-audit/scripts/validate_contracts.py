@@ -320,7 +320,7 @@ def validate_skill_entrypoints(policy: dict[str, Any]) -> None:
     require(readme_ids == {rule["factor_id"] for rule in policy["rules"]}, "Report README factor IDs differ from policy")
     root_rules = (REPO_ROOT / "CLAUDE.md").read_text(encoding="utf-8")
     require("dedicated GEO workflow additionally permits SISTRIX MCP" in root_rules, "Root operating policy lacks narrow SISTRIX exception")
-    require("do not use `seo-data-foundation`" in root_rules, "Root operating policy lacks standalone GEO dependency boundary")
+    require("`seo-geo-audit` and `seo-geo-report-generator` form a standalone pair" in root_rules, "Root operating policy lacks standalone GEO dependency boundary")
 
 
 def validate_report_contract() -> None:

@@ -5,7 +5,7 @@ description: >
   Fetches source and target URL inventories via Screaming Frog MCP, creates two independent
   redirect maps (rule-based and semantic), compares them, merges the best matches into a final
   map, and exports a validated CSV ready for implementation.
-user-invokable: true
+user-invocable: true
 argument-hint: "[source-domain] [target-domain] [date-slug]"
 license: MIT
 metadata:
