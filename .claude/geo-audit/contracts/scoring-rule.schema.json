@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/e-orlov/claude-seo/methodology/geo-audit-workbench/scoring-policy/scoring-rule.schema.json",
+  "$id": "https://github.com/e-orlov/claude-seo/.claude/geo-audit/contracts/scoring-rule.schema.json",
   "title": "GEO audit scoring policy",
   "type": "object",
   "additionalProperties": false,

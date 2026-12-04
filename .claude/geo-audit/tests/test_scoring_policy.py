@@ -12,13 +12,13 @@ import unittest
 from pathlib import Path
 
 
-POLICY_DIR = Path(__file__).resolve().parents[1]
-BUILDER = POLICY_DIR / "scripts" / "build_scoring_policy.py"
-VALIDATOR = POLICY_DIR / "scripts" / "validate_scoring_policy.py"
+GEO_DIR = Path(__file__).resolve().parents[1]
+BUILDER = GEO_DIR / "scripts" / "build_scoring_policy.py"
+VALIDATOR = GEO_DIR / "scripts" / "validate_scoring_policy.py"
 GENERATED_OUTPUTS = (
-    POLICY_DIR / "scoring-matrix.yaml",
-    POLICY_DIR / "README.md",
-    POLICY_DIR / "fixtures" / "boundary-cases.yaml",
+    GEO_DIR / "contracts" / "scoring-matrix.yaml",
+    GEO_DIR.parent / "skills" / "seo-geo-report-generator" / "README.md",
+    GEO_DIR / "fixtures" / "scoring-policy" / "boundary-cases.yaml",
 )
 
 
@@ -28,7 +28,7 @@ def run_script(path: Path) -> subprocess.CompletedProcess[str]:
         check=False,
         capture_output=True,
         text=True,
-        cwd=POLICY_DIR,
+        cwd=GEO_DIR,
     )
 
 

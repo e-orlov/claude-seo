@@ -13,19 +13,15 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[3]
 GEO_DIR = REPO_ROOT / ".claude" / "geo-audit"
 VALIDATOR = GEO_DIR / "scripts" / "validate_contracts.py"
-BUILDER = REPO_ROOT / "methodology" / "geo-audit-workbench" / "scripts" / "build_stage1_contracts.py"
-WORKBENCH_POLICY = REPO_ROOT / "methodology" / "geo-audit-workbench" / "scoring-policy"
+BUILDER = GEO_DIR / "scripts" / "build_stage1_contracts.py"
 GENERATED = (
     GEO_DIR / "contracts" / "source-catalog.yaml",
     GEO_DIR / "contracts" / "factor-catalog.yaml",
-    GEO_DIR / "contracts" / "scoring-matrix.yaml",
-    GEO_DIR / "contracts" / "scoring-rule.schema.json",
     GEO_DIR / "fixtures" / "minimal-complete" / "audit-config.json",
     GEO_DIR / "fixtures" / "minimal-complete" / "analysis-package.json",
     GEO_DIR / "fixtures" / "minimal-complete" / "report-package.json",
     GEO_DIR / "fixtures" / "negative" / "contract-mutations.yaml",
     GEO_DIR / "fixtures" / "over-2000-urls" / "gsc-selection-case.yaml",
-    REPO_ROOT / ".claude" / "skills" / "seo-geo-report-generator" / "README.md",
 )
 
 
@@ -54,16 +50,6 @@ class ContractTests(unittest.TestCase):
         after_second = {path: path.read_bytes() for path in GENERATED}
         self.assertEqual(before, after_first)
         self.assertEqual(after_first, after_second)
-
-    def test_frozen_policy_migration_is_byte_exact(self) -> None:
-        self.assertEqual(
-            (GEO_DIR / "contracts" / "scoring-matrix.yaml").read_bytes(),
-            (WORKBENCH_POLICY / "scoring-matrix.yaml").read_bytes(),
-        )
-        self.assertEqual(
-            (REPO_ROOT / ".claude" / "skills" / "seo-geo-report-generator" / "README.md").read_bytes(),
-            (WORKBENCH_POLICY / "README.md").read_bytes(),
-        )
 
 
 if __name__ == "__main__":

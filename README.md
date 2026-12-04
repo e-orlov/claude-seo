@@ -108,7 +108,7 @@ deterministic traffic-light/priority policy and renders the dedicated report;
 it cannot read primary sources or improvise scoring.
 
 Implementation status is recorded in
-`methodology/geo-audit-workbench/BACKLOG.md`. Gate B remains open until harmless
+`methodology/geo-backlog.md`. Gate B remains open until harmless
 production reads from the connected Screaming Frog and SISTRIX MCP servers
 validate their actual callable names and response schemas.
 

@@ -62,11 +62,8 @@ URL-level observations attached to existing factors, not additional factors.
 
 ## Closed source gate
 
-Preflight all 18 source codes every run:
-
-`SF`, `RAW`, `REN`, `PSI`, `GSC-SA`, `GSC-UI`, `GSC-GAI`, `AH-BL`,
-`AH-RD`, `AH-BB`, `SX-M`, `SX-O`, `SX-C`, `SX-P`, `SX-PC`, `SX-S`,
-`SX-SENT`, `DJ`.
+Preflight all 18 source codes every run, in the `source_order` of
+`.claude/geo-audit/contracts/source-catalog.yaml`.
 
 A missing source-level access, artifact, schema, scope, date/snapshot, or
 successful extraction blocks the complete audit and produces a precise action
@@ -114,6 +111,10 @@ valid empty export is present only after all source-level gates pass.
 6. Show the complete 18-row source checklist and every blocking action from the
    manifest. Do not proceed to collection unless the state is `READY` or
    `READY_WITH_GAPS`.
+
+To diagnose one blocked upload on its own, run `scripts/inspect_file.py
+--source-code <code> --input <file> --domain <domain> --output <result.json>`
+(`SX-SENT` also needs `--brand`).
 
 If this Claude environment does not expose either MCP, preserve the resumable
 manifest and stop with the exact connection action. Availability cannot be

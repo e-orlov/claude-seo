@@ -15,13 +15,12 @@ from typing import Any
 import yaml
 
 
-POLICY_DIR = Path(__file__).resolve().parents[1]
-WORKBENCH_DIR = POLICY_DIR.parent
-POLICY_PATH = POLICY_DIR / "scoring-matrix.yaml"
-SCHEMA_PATH = POLICY_DIR / "scoring-rule.schema.json"
-README_PATH = POLICY_DIR / "README.md"
-FIXTURES_PATH = POLICY_DIR / "fixtures" / "boundary-cases.yaml"
-FACTOR_MATRIX_PATH = WORKBENCH_DIR / "GEO_audit_sources_and_factor_matrix_FINAL.md"
+GEO_DIR = Path(__file__).resolve().parents[1]
+POLICY_PATH = GEO_DIR / "contracts" / "scoring-matrix.yaml"
+SCHEMA_PATH = GEO_DIR / "contracts" / "scoring-rule.schema.json"
+README_PATH = GEO_DIR.parent / "skills" / "seo-geo-report-generator" / "README.md"
+FIXTURES_PATH = GEO_DIR / "fixtures" / "scoring-policy" / "boundary-cases.yaml"
+FACTOR_MATRIX_PATH = GEO_DIR / "source" / "GEO_audit_sources_and_factor_matrix_FINAL.md"
 
 EXPECTED_SOURCES = {
     "SF", "RAW", "REN", "PSI", "GSC-SA", "GSC-UI", "GSC-GAI",

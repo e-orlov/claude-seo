@@ -3,13 +3,13 @@
 
 from __future__ import annotations
 
-import copy
 import datetime as dt
 import hashlib
 import importlib.util
 import json
 import os
 import re
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -48,15 +48,13 @@ else:
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 CONTRACT_DIR = REPO_ROOT / ".claude" / "geo-audit" / "contracts"
-SOURCE_ORDER = [
-    "SF", "RAW", "REN", "PSI", "GSC-SA", "GSC-UI", "GSC-GAI",
-    "AH-BL", "AH-RD", "AH-BB", "SX-M", "SX-O", "SX-C", "SX-P",
-    "SX-PC", "SX-S", "SX-SENT", "DJ",
-]
+sys.path.insert(0, str(REPO_ROOT / ".claude" / "geo-audit" / "scripts"))
+
+from geo_common import POLICY_FINGERPRINT, POLICY_VERSION, SOURCE_ORDER, canonical_sha256  # noqa: E402
+
 SF_SOURCES = SOURCE_ORDER[:6]
 SISTRIX_SOURCES = SOURCE_ORDER[10:16]
 FILE_SOURCES = ["GSC-GAI", "AH-BL", "AH-RD", "AH-BB", "SX-SENT", "DJ"]
-POLICY_FINGERPRINT = "77da1451409845f6ba53d97f90071c92a4b26cc248f8d6b2bbc5634aaebe89ed"
 
 STATE_TRANSITIONS = {
     "CREATED": {"CREATED", "PREFLIGHT", "WAITING_FOR_CONFIG", "BLOCKED", "FAILED"},
@@ -86,17 +84,6 @@ class PreflightError(RuntimeError):
 
 def utc_now() -> str:
     return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-
-
-def canonical_bytes(value: Any) -> bytes:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
-
-
-def canonical_sha256(value: Any, blank_field: str | None = None) -> str:
-    normalized = copy.deepcopy(value)
-    if blank_field is not None:
-        normalized[blank_field] = ""
-    return hashlib.sha256(canonical_bytes(normalized)).hexdigest()
 
 
 def sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
@@ -254,7 +241,7 @@ def contract_identity() -> dict[str, str]:
         "source_catalog_fingerprint": sources["catalog_fingerprint"],
         "factor_catalog_version": factors["catalog_version"],
         "factor_catalog_fingerprint": factors["catalog_fingerprint"],
-        "policy_version": "1.0.0",
+        "policy_version": POLICY_VERSION,
         "policy_fingerprint": POLICY_FINGERPRINT,
     }
 

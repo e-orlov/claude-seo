@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Migrate the frozen workbench policy into standalone GEO runtime contracts."""
+"""Build the GEO source/factor catalogs and contract fixtures from the scoring policy."""
 
 from __future__ import annotations
 
@@ -7,29 +7,24 @@ import copy
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from geo_common import SOURCE_ORDER, canonical_sha256  # noqa: E402
+
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-WORKBENCH = REPO_ROOT / "methodology" / "geo-audit-workbench"
-POLICY_SOURCE = WORKBENCH / "scoring-policy" / "scoring-matrix.yaml"
-POLICY_SCHEMA_SOURCE = WORKBENCH / "scoring-policy" / "scoring-rule.schema.json"
-POLICY_README_SOURCE = WORKBENCH / "scoring-policy" / "README.md"
-FACTOR_MATRIX_SOURCE = WORKBENCH / "GEO_audit_sources_and_factor_matrix_FINAL.md"
-CONTRACT_DIR = REPO_ROOT / ".claude" / "geo-audit" / "contracts"
-REPORT_SKILL_DIR = REPO_ROOT / ".claude" / "skills" / "seo-geo-report-generator"
-FIXTURE_DIR = REPO_ROOT / ".claude" / "geo-audit" / "fixtures"
+GEO_DIR = REPO_ROOT / ".claude" / "geo-audit"
+CONTRACT_DIR = GEO_DIR / "contracts"
+FIXTURE_DIR = GEO_DIR / "fixtures"
+POLICY_SOURCE = CONTRACT_DIR / "scoring-matrix.yaml"
+FACTOR_MATRIX_SOURCE = GEO_DIR / "source" / "GEO_audit_sources_and_factor_matrix_FINAL.md"
 CATALOG_VERSION = "1.0.0"
-
-
-SOURCE_ORDER = [
-    "SF", "RAW", "REN", "PSI", "GSC-SA", "GSC-UI", "GSC-GAI",
-    "AH-BL", "AH-RD", "AH-BB", "SX-M", "SX-O", "SX-C", "SX-P",
-    "SX-PC", "SX-S", "SX-SENT", "DJ",
-]
 
 
 SOURCE_METADATA: dict[str, dict[str, Any]] = {
@@ -223,13 +218,6 @@ def load_yaml(path: Path) -> dict[str, Any]:
     return value
 
 
-def fingerprint(value: dict[str, Any], field: str) -> str:
-    normalized = copy.deepcopy(value)
-    normalized[field] = ""
-    payload = json.dumps(normalized, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    return hashlib.sha256(payload).hexdigest()
-
-
 def parse_factor_matrix() -> dict[str, dict[str, Any]]:
     pattern = re.compile(
         r"^\| `(?P<id>(?:T|B|C|S|O|M)\d{2})` \| (?P<label>.*?) \| "
@@ -294,7 +282,7 @@ def build_source_catalog(policy: dict[str, Any]) -> dict[str, Any]:
         "source_order": SOURCE_ORDER,
         "sources": sources,
     }
-    catalog["catalog_fingerprint"] = fingerprint(catalog, "catalog_fingerprint")
+    catalog["catalog_fingerprint"] = canonical_sha256(catalog, "catalog_fingerprint")
     return catalog
 
 
@@ -353,7 +341,7 @@ def build_factor_catalog(policy: dict[str, Any], matrix: dict[str, dict[str, Any
         "scoring_policy_fingerprint": policy["policy_fingerprint"]["digest"],
         "factors": factors,
     }
-    catalog["catalog_fingerprint"] = fingerprint(catalog, "catalog_fingerprint")
+    catalog["catalog_fingerprint"] = canonical_sha256(catalog, "catalog_fingerprint")
     return catalog
 
 
@@ -363,13 +351,6 @@ def write_yaml(path: Path, value: dict[str, Any]) -> None:
 
 def write_json(path: Path, value: dict[str, Any]) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-
-
-def package_hash(value: dict[str, Any]) -> str:
-    normalized = copy.deepcopy(value)
-    normalized["package_sha256"] = ""
-    payload = json.dumps(normalized, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    return hashlib.sha256(payload).hexdigest()
 
 
 def build_contract_fixtures(
@@ -474,7 +455,7 @@ def build_contract_fixtures(
         "completion_gate": {"passed": True, "check_count": 1, "failed_checks": []},
         "package_sha256": "",
     }
-    analysis["package_sha256"] = package_hash(analysis)
+    analysis["package_sha256"] = canonical_sha256(analysis, "package_sha256")
     write_json(complete_dir / "analysis-package.json", analysis)
 
     rules = {rule["factor_id"]: rule for rule in policy["rules"]}
@@ -516,7 +497,7 @@ def build_contract_fixtures(
         "validation": {"content_passed": True, "visual_passed": True, "failed_checks": []},
         "package_sha256": "",
     }
-    report["package_sha256"] = package_hash(report)
+    report["package_sha256"] = canonical_sha256(report, "package_sha256")
     write_json(complete_dir / "report-package.json", report)
 
     write_yaml(over_limit_dir / "gsc-selection-case.yaml", {
@@ -548,14 +529,10 @@ def main() -> int:
     policy = load_yaml(POLICY_SOURCE)
     matrix = parse_factor_matrix()
     CONTRACT_DIR.mkdir(parents=True, exist_ok=True)
-    REPORT_SKILL_DIR.mkdir(parents=True, exist_ok=True)
     source_catalog = build_source_catalog(policy)
     factor_catalog = build_factor_catalog(policy, matrix)
     write_yaml(CONTRACT_DIR / "source-catalog.yaml", source_catalog)
     write_yaml(CONTRACT_DIR / "factor-catalog.yaml", factor_catalog)
-    (CONTRACT_DIR / "scoring-matrix.yaml").write_bytes(POLICY_SOURCE.read_bytes())
-    (CONTRACT_DIR / "scoring-rule.schema.json").write_bytes(POLICY_SCHEMA_SOURCE.read_bytes())
-    (REPORT_SKILL_DIR / "README.md").write_bytes(POLICY_README_SOURCE.read_bytes())
     build_contract_fixtures(policy, source_catalog, factor_catalog)
     print(json.dumps({
         "status": "PASS",

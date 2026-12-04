@@ -5,8 +5,7 @@ Scoring policy version: `1.0.0`
 Scoring policy fingerprint: `sha256:77da1451409845f6ba53d97f90071c92a4b26cc248f8d6b2bbc5634aaebe89ed`
 
 These files are the standalone interface between `seo-geo-audit` and
-`seo-geo-report-generator`. Runtime code must not depend on
-`methodology/geo-audit-workbench/`.
+`seo-geo-report-generator`.
 
 ## Authoritative files
 
@@ -25,6 +24,20 @@ These files are the standalone interface between `seo-geo-audit` and
 | `duckdb-schema.sql` | Versioned analytical database DDL |
 | `run-manifest.schema.json` | Resumable run state, source checklist and immutable checkpoints |
 | `mcp-probe.schema.json` | Response-anchored Screaming Frog/SISTRIX live-probe package |
+
+## Sources and generators
+
+All paths are relative to `.claude/geo-audit/` unless stated otherwise.
+
+| Edit | Then run | It writes |
+|---|---|---|
+| `scripts/build_scoring_policy.py` and `source/GEO_audit_sources_and_factor_matrix_FINAL.md` | `scripts/build_scoring_policy.py`, `scripts/validate_scoring_policy.py` | `contracts/scoring-matrix.yaml`, `fixtures/scoring-policy/boundary-cases.yaml`, `.claude/skills/seo-geo-report-generator/README.md` |
+| the same factor matrix, the scoring policy or `scripts/build_stage1_contracts.py` | `scripts/build_stage1_contracts.py`, `scripts/validate_contracts.py` | `contracts/source-catalog.yaml`, `contracts/factor-catalog.yaml`, the contract fixtures |
+
+Do not edit generated files by hand. `contracts/scoring-rule.schema.json` is
+maintained by hand. A change to a condition, threshold, rubric, priority,
+ceiling, veto or roll-up needs a policy version bump, a written rationale, a new
+fingerprint, updated boundary fixtures and a passing regression suite.
 
 ## Versioning and compatibility
 

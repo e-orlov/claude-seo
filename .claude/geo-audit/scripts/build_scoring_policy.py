@@ -20,12 +20,11 @@ import yaml
 
 POLICY_VERSION = "1.0.0"
 EFFECTIVE_DATE = "2026-09-15"
-POLICY_DIR = Path(__file__).resolve().parents[1]
-WORKBENCH_DIR = POLICY_DIR.parent
-FACTOR_MATRIX = WORKBENCH_DIR / "GEO_audit_sources_and_factor_matrix_FINAL.md"
-POLICY_OUTPUT = POLICY_DIR / "scoring-matrix.yaml"
-README_OUTPUT = POLICY_DIR / "README.md"
-FIXTURES_OUTPUT = POLICY_DIR / "fixtures" / "boundary-cases.yaml"
+GEO_DIR = Path(__file__).resolve().parents[1]
+FACTOR_MATRIX = GEO_DIR / "source" / "GEO_audit_sources_and_factor_matrix_FINAL.md"
+POLICY_OUTPUT = GEO_DIR / "contracts" / "scoring-matrix.yaml"
+README_OUTPUT = GEO_DIR.parent / "skills" / "seo-geo-report-generator" / "README.md"
+FIXTURES_OUTPUT = GEO_DIR / "fixtures" / "scoring-policy" / "boundary-cases.yaml"
 
 SOURCE_IDS = {
     "SF", "RAW", "REN", "PSI", "GSC-SA", "GSC-UI", "GSC-GAI",

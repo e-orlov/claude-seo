@@ -4,6 +4,11 @@
 
 Рабочая ветка: `main`
 
+Каталог `methodology/geo-audit-workbench/` расформирован: генераторы, тесты и
+матрица факторов лежат в `.claude/geo-audit/`. Архитектурный план, записи о
+прохождении Gate P0 и Gate A и checkpoint Stage 2 доступны в истории git
+(последний commit с ними: `0cd5a78`).
+
 Целевые skills: `seo-geo-audit`, `seo-geo-report-generator`
 
 Обязательная skill-зависимость: `seo-url-clustering`
@@ -59,7 +64,6 @@ Stage 0 Policy Freeze
   -> Stage 5 Deterministic Scoring Engine
   -> Stage 6 GEO Report
   -> Stage 7 End-to-End Validation and Release
-  -> Final Workbench Cleanup
 ~~~
 
 Ни Stage 1, ни написание SKILL.md не начинаются до `GATE P0`. Integration spike
@@ -546,20 +550,7 @@ request с новой версией policy.
 - [ ] URL clusters и Betroffenheit не содержат double counting.
 - [ ] Полный E2E run воспроизводим и восстанавливается после interruption.
 
-## 12. Final workbench cleanup
-
-Эта секция выполняется только после `GATE I`.
-
-- [ ] Перенести долговечные policies, schemas и methods в final contracts,
-  skill README и references.
-- [ ] Проверить, что ни один final file не ссылается на workbench как runtime
-  dependency.
-- [ ] Удалить `methodology/geo-audit-workbench/` отдельным cleanup commit.
-- [ ] Сохранить ссылку на последний pre-cleanup commit/PR как исторический audit
-  trail.
-- [ ] Удалить рабочую branch только после merge и проверки доступности истории.
-
-## 13. Текущая следующая задача
+## 12. Текущая следующая задача
 
 `GATE P0` и `GATE A` пройдены. Stage 2 runtime, file adapters, cost estimator и
 18-source readiness gate реализованы и проверены локально. Следующая задача —
@@ -568,14 +559,11 @@ reads и фиксация их callable names/response schemas. До этого 
 открытым, а Stage 3 не начинается. Любое изменение policy требует version bump,
 rationale и regression tests.
 
-## 14. Нормативные ссылки для реализации
+## 13. Нормативные ссылки для реализации
 
-- [GEO architecture](GEO_SKILLS_DETAILED_IMPLEMENTATION_PLAN.md)
-- [GEO source and factor matrix](GEO_audit_sources_and_factor_matrix_FINAL.md)
-- [GEO scoring policy](scoring-policy/README.md)
-- [Gate P0 validation record](GATE_P0_CLOSEOUT.md)
-- [Gate A validation record](GATE_A_CLOSEOUT.md)
-- [Stage 2 preflight checkpoint](STAGE2_PREFLIGHT_CHECKPOINT.md)
+- [GEO source and factor matrix](../.claude/geo-audit/source/GEO_audit_sources_and_factor_matrix_FINAL.md)
+- [GEO scoring policy](../.claude/skills/seo-geo-report-generator/README.md)
+- [GEO contracts](../.claude/geo-audit/contracts/README.md)
 - [Claude Code skills](https://code.claude.com/docs/en/skills)
 - [RFC 3986, URI path hierarchy](https://www.rfc-editor.org/rfc/rfc3986#section-3.3)
 - [DuckDB transactions](https://duckdb.org/docs/stable/sql/statements/transactions)

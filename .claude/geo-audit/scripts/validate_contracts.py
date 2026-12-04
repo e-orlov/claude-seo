@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
-import hashlib
 import json
 import re
 import sqlite3
@@ -15,6 +14,12 @@ from typing import Any
 
 import yaml
 
+# Keep the sibling import working however this file is run or loaded.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from geo_common import POLICY_FINGERPRINT, POLICY_VERSION, SOURCE_ORDER  # noqa: E402
+from geo_common import canonical_sha256 as canonical_hash  # noqa: E402
+
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 GEO_DIR = REPO_ROOT / ".claude" / "geo-audit"
@@ -22,14 +27,7 @@ CONTRACT_DIR = GEO_DIR / "contracts"
 FIXTURE_DIR = GEO_DIR / "fixtures"
 SKILLS_DIR = REPO_ROOT / ".claude" / "skills"
 
-SOURCE_ORDER = [
-    "SF", "RAW", "REN", "PSI", "GSC-SA", "GSC-UI", "GSC-GAI",
-    "AH-BL", "AH-RD", "AH-BB", "SX-M", "SX-O", "SX-C", "SX-P",
-    "SX-PC", "SX-S", "SX-SENT", "DJ",
-]
 BLOCK_DISTRIBUTION = {"T": 24, "B": 26, "C": 27, "S": 20, "O": 15, "M": 17}
-POLICY_VERSION = "1.0.0"
-POLICY_FINGERPRINT = "77da1451409845f6ba53d97f90071c92a4b26cc248f8d6b2bbc5634aaebe89ed"
 EXPECTED_TABLES = {
     "geo_schema_version", "geo_audit_runs", "geo_analysis_events", "geo_source_manifest",
     "geo_source_checks", "geo_schema_registry", "geo_join_quality", "geo_sf_urls",
@@ -78,18 +76,10 @@ def json_equal(left: Any, right: Any) -> bool:
     return type(left) is type(right) and left == right
 
 
-def canonical_hash(value: dict[str, Any], blank_field: str) -> str:
-    normalized = copy.deepcopy(value)
-    normalized[blank_field] = ""
-    payload = json.dumps(normalized, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    return hashlib.sha256(payload).hexdigest()
-
-
 def policy_hash(policy: dict[str, Any]) -> str:
     normalized = copy.deepcopy(policy)
     normalized["policy_fingerprint"]["digest"] = ""
-    payload = json.dumps(normalized, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    return hashlib.sha256(payload).hexdigest()
+    return canonical_hash(normalized)
 
 
 def resolve_ref(root: dict[str, Any], reference: str) -> dict[str, Any]:
@@ -307,7 +297,7 @@ def validate_skill_entrypoints(policy: dict[str, Any]) -> None:
         "scripts/preflight_common.py", "scripts/init_run.py", "scripts/preflight.py",
         "scripts/inspect_mcp_probe.py", "scripts/estimate_sistrix_cost.py",
         "scripts/source_adapters.py", "scripts/extract_zip.py",
-        "scripts/parse_mhtml.py", "scripts/inspect_file.py",
+        "scripts/inspect_file.py",
     ]
     require(
         all((audit_skill / relative).is_file() for relative in required_stage2_files),

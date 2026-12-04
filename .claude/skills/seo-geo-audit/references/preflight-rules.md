@@ -2,12 +2,8 @@
 
 ## Closed gate
 
-Every run must emit one check, in canonical order, for each of these source
-codes:
-
-`SF`, `RAW`, `REN`, `PSI`, `GSC-SA`, `GSC-UI`, `GSC-GAI`, `AH-BL`,
-`AH-RD`, `AH-BB`, `SX-M`, `SX-O`, `SX-C`, `SX-P`, `SX-PC`, `SX-S`,
-`SX-SENT`, `DJ`.
+Every run must emit one check for each of the 18 source codes, in the
+`source_order` of `.claude/geo-audit/contracts/source-catalog.yaml`.
 
 The source catalog is authoritative for `required_for`, grain, freshness class
 and limitations. A source-level absence is never converted to a zero, green
