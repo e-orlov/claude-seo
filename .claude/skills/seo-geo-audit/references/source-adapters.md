@@ -23,7 +23,9 @@ export; they are not coerced positionally.
 
 An explicit config mapping is treated as the user's scope binding when a report
 such as Ahrefs Referring Domains contains no target-domain column. Where target
-URLs exist, the adapter also records an in-content domain match.
+URLs exist, the adapter also records an in-content domain match. A binding
+without such a match is a documented user attestation, weaker than an in-content
+match, and must remain visible in evidence provenance.
 
 ## Formats
 

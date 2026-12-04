@@ -293,7 +293,7 @@ def validate_skill_entrypoints(policy: dict[str, Any]) -> None:
     audit_skill = SKILLS_DIR / "seo-geo-audit"
     required_stage2_files = [
         "references/preflight-rules.md", "references/mcp-probes.md",
-        "references/source-adapters.md", "references/limitations.md",
+        "references/source-adapters.md",
         "scripts/preflight_common.py", "scripts/init_run.py", "scripts/preflight.py",
         "scripts/inspect_mcp_probe.py", "scripts/estimate_sistrix_cost.py",
         "scripts/source_adapters.py", "scripts/extract_zip.py",

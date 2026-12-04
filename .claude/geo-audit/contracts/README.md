@@ -60,10 +60,9 @@ fingerprint, updated boundary fixtures and a passing regression suite.
 
 ## Source-level gate
 
-All 18 source codes are required. Missing access, authentication, artifact,
-schema, scope, or successful extraction blocks a complete audit. A zero-row
-artifact is present only after those gates and a snapshot/date range are proven;
-the factor-specific zero-denominator rule then decides ND, NA, or green.
+All 18 source codes are required. The gate and valid-empty rules are defined in
+`.claude/skills/seo-geo-audit/references/preflight-rules.md`. For a valid empty
+artifact the factor-specific zero-denominator rule decides ND, NA, or green.
 
 ## Runtime boundary
 

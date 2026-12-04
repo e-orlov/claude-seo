@@ -72,23 +72,10 @@ dependency, roll-up or order. Effort never raises issue importance.
 
 ## Report contract
 
-Default language is German. Generate both landscape-A4 DOCX and PDF.
-
-The first part, `Zusammenfassung`, opens with the overall status and the status
-of all six blocks, taken from the report package. Its factor table contains only
-red factors, sorted by the frozen priority policy. Each row contains block,
-factor ID, priority, formulation, Betroffenheit/coverage, why it matters, what is
-wrong and why red, Handlungsempfehlung and evidence IDs.
-
-The second part, `Gesamtbericht`, contains all 129 factors exactly once. Each row
-contains block, factor ID, status, priority, confidence, formulation,
-Betroffenheit/coverage, importance and rating rationale, recommendation when
-required, and evidence IDs.
-
-ND and NA are explicit states, not negative findings. Green never means
-unmeasured. Report Lighthouse results as `Lighthouse lab`. Do not claim a full
-prompt denominator, citation correctness/absorption, bot visits, external Brand
-Truth verification, causality or business impact.
+`.claude/geo-audit/contracts/report-contract.yaml` defines the report parts,
+columns, sort order, wording rules and forbidden claims; follow it exactly. The
+default language is German, the outputs are landscape-A4 DOCX and PDF. ND and NA
+are explicit states, not negative findings, and green never means unmeasured.
 
 ## Completion
 

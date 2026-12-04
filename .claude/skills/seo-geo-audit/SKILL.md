@@ -59,22 +59,17 @@ For preflight, also read:
 6. `references/preflight-rules.md`
 7. `references/mcp-probes.md`
 8. `references/source-adapters.md`
-9. `references/limitations.md`
 
-Before factor analysis, read `references/on-page-observables.md` and apply its
-versioned extraction rules for ToC, H2 count/form, editorial summary, author
-blocks, title/H1 characteristics, list types and native `<details>`. These are
-URL-level observations attached to existing factors, not additional factors.
+Before factor analysis, also read `references/on-page-observables.md` (applied in
+step 10 below).
 
 ## Closed source gate
 
 Preflight all 18 source codes every run, in the `source_order` of
-`.claude/geo-audit/contracts/source-catalog.yaml`.
-
-A missing source-level access, artifact, schema, scope, date/snapshot, or
-successful extraction blocks the complete audit and produces a precise action
-for the user. Never convert absence into zero, green, or a website defect. A
-valid empty export is present only after all source-level gates pass.
+`.claude/geo-audit/contracts/source-catalog.yaml`. One missing or unproven source
+blocks the complete audit; never convert absence into zero, green, or a website
+defect. `references/preflight-rules.md` defines the gate, the run states, the
+valid-empty rules and the required user actions.
 
 ## Required execution order
 
@@ -139,21 +134,10 @@ simulated from documentation or tool names.
 - Site-declared Brand Truth supports consistency checks, not independent legal
   or factual verification.
 - Dejan shows access configuration, not actual bot visits.
+- Preflight proves availability, scope and parseability only. It establishes no
+  factor status, priority, causality, business impact, citation correctness or
+  citation absorption.
 - Never persist credentials in config, DuckDB, manifests, evidence or logs.
-
-## Deterministic on-page observations
-
-- Use the exact definitions and factor ownership in
-  `references/on-page-observables.md`; freeze selectors and extraction settings
-  before calculating a template's URL-level observations.
-- Record source hashes, root/element locators, normalized texts, counts, forms
-  and missing-data reasons. Store these details in existing evidence
-  `observed_value` objects and link their IDs from the owning factor result.
-- Treat presence, length, question markers and numeric cutoffs as descriptive
-  observations. Apply the frozen scoring policy to the existing canonical
-  metrics; do not create penalties, citation-uplift weights or a checklist score.
-- Distinguish an editorial summary from a native `<summary>` label, and text
-  present inside closed `<details>` from text absent in the initial DOM.
 
 ## Completion
 

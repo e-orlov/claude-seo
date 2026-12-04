@@ -45,7 +45,8 @@ does not pass the gate. The lower confidence steps in
 before evaluation; they do not permit starting a run on stale data.
 
 The file adapter records filesystem modification time as the immutable saved
-artifact snapshot when no internal export time exists. Later staging must keep
+artifact snapshot when no internal export time exists; that does not prove every
+row was generated at that instant. Later staging must keep
 an internal date range separately if the export contains one.
 
 ## Valid empty
