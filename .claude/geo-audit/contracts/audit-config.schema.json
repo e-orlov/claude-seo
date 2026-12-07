@@ -21,6 +21,17 @@
       "additionalProperties": false,
       "required": ["expected_scope", "include_subdomains"],
       "properties": {
+        "stale_crawl_waiver": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["crawl_id", "snapshot_date", "approved_on", "reason"],
+          "properties": {
+            "crawl_id": {"type": "string", "minLength": 1},
+            "snapshot_date": {"type": "string", "format": "date"},
+            "approved_on": {"type": "string", "format": "date"},
+            "reason": {"type": "string", "minLength": 10}
+          }
+        },
         "expected_scope": {"type": "string", "minLength": 1},
         "include_subdomains": {"type": "boolean"}
       }

@@ -4,11 +4,13 @@
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import os
 import sys
 from pathlib import Path
 from typing import Any, Iterable
+from urllib.parse import urlsplit
 
 # Keep sibling imports working when the interpreter does not put the script
 # directory on sys.path (e.g. Windows Python with a ._pth file or -I/-P).
@@ -157,7 +159,8 @@ def load_probe(path: Path, server: str, expected_domain: str, expected_country: 
 
 
 def probe_records(
-    package: dict[str, Any], package_path: Path, catalog: dict[str, dict[str, Any]]
+    package: dict[str, Any], package_path: Path, catalog: dict[str, dict[str, Any]],
+    waiver: dict[str, str] | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     checks, artifacts, gaps = [], [], []
     for index, result in enumerate(package["source_results"], start=1):
@@ -165,7 +168,21 @@ def probe_records(
         computed_freshness = freshness(result["snapshot_at"], catalog[source_code]["freshness_class"])
         partial = result["data_status"] == "partial"
         stale = computed_freshness != "current"
-        blocking = stale
+        # Only the user-approved snapshot of the named crawl may pass although stale.
+        waived = bool(
+            stale and waiver and computed_freshness == "stale" and package["server"] == "screaming_frog"
+            and result["snapshot_at"].startswith(waiver["snapshot_date"])
+        )
+        blocking = stale and not waived
+        if waived:
+            gaps.append({
+                "source_code": source_code,
+                "gap_type": "stale_snapshot_waived",
+                "limitations": [
+                    f"Crawl {waiver['crawl_id']} from {waiver['snapshot_date']} used beyond its freshness limit, "
+                    f"approved by the user on {waiver['approved_on']}: {waiver['reason']}"
+                ],
+            })
         if partial:
             gaps.append({
                 "source_code": source_code,
@@ -180,12 +197,13 @@ def probe_records(
             "freshness_status": computed_freshness,
             "blocking": blocking,
             "affected_factors": catalog[source_code]["required_for"],
-            "action": f"Refresh the {source_code} MCP extraction." if stale else None,
+            "action": f"Refresh the {source_code} MCP extraction." if blocking else None,
             "details": {
                 "call_ids": result["call_ids"],
                 "semantic_checks": result["semantic_checks"],
                 "limitations": result["limitations"],
                 "probe_package_sha256": package["package_sha256"],
+                "stale_crawl_waiver": waiver if waived else None,
             },
         }
         checks.append(check)
@@ -268,12 +286,53 @@ def source_set_hash(artifacts: list[dict[str, Any]]) -> str:
     return canonical_sha256(identity)
 
 
+def page_query_proof(paths: list[Path], domain: str) -> tuple[dict[str, Any] | None, str | None]:
+    """Check the saved gsc MCP responses with Search Console rows by page and query (12 months, complete pagination)."""
+    how = "Export Search Console rows by page and query for the past 12 months through the gsc MCP (references/mcp-probes.md) and pass every saved response with --gsc-page-query."
+    if not paths:
+        return None, how
+    documents = []
+    for path in paths:
+        try:
+            document = json.loads(path.read_text(encoding="utf-8"))
+            site = str(document["site_url"])
+            host = site[len("sc-domain:"):] if site.startswith("sc-domain:") else (urlsplit(site).hostname or "")
+            documents.append((document["pagination"]["start_row"], host, document, path))
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            return None, f"Unreadable page and query export {path}: {exc}. {how}"
+    documents.sort(key=lambda item: item[0])
+    expected_start, rows, ranges = 0, 0, set()
+    for start, host, document, path in documents:
+        if not host or normalize_domain(host) != domain:
+            return None, f"{path.name} belongs to another property. {how}"
+        if not {"page", "query"} <= set(document.get("dimensions") or []):
+            return None, f"{path.name} lacks the dimensions page and query. {how}"
+        if start != expected_start:
+            return None, f"The page and query export has a gap before {path.name}. {how}"
+        expected_start = document["pagination"].get("next_start_row")
+        rows += len(document.get("rows") or [])
+        ranges.add((document["date_range"]["start"], document["date_range"]["end"]))
+    if documents[-1][2]["pagination"].get("has_more"):
+        return None, f"The page and query export is incomplete: further rows exist. {how}"
+    if len(ranges) != 1:
+        return None, f"The saved responses cover different date ranges. {how}"
+    start_date, end_date = next(iter(ranges))
+    if (dt.date.fromisoformat(end_date) - dt.date.fromisoformat(start_date)).days < 360:
+        return None, f"The page and query export covers less than 12 months. {how}"
+    if freshness(f"{end_date}T00:00:00Z", "visibility_30d") != "current":
+        return None, f"The page and query export ends more than 30 days ago. {how}"
+    if not rows:
+        return None, f"The page and query export holds no rows. {how}"
+    return {"rows": rows, "date_range": [start_date, end_date], "files": {path.name: sha256_file(path) for *_, path in documents}}, None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--sf-probe", type=Path)
     parser.add_argument("--sistrix-probe", type=Path)
     parser.add_argument("--ahrefs-probe", type=Path)
+    parser.add_argument("--gsc-page-query", nargs="+", default=[], type=Path, help="saved gsc MCP responses (page and query rows)")
     parser.add_argument("--input-root", action="append", default=[], type=Path)
     parser.add_argument("--valid-empty", action="append", default=[], choices=FILE_SOURCES)
     args = parser.parse_args()
@@ -320,7 +379,9 @@ def main() -> int:
                     ))
                 continue
             package = load_probe(path.resolve(), server, expected_domain, config["sistrix"]["country"] if server == "sistrix" else None)
-            new_checks, new_artifacts, new_probes, new_gaps = probe_records(package, path, catalog)
+            new_checks, new_artifacts, new_probes, new_gaps = probe_records(
+                package, path, catalog, config["crawl"].get("stale_crawl_waiver"),
+            )
             checks.extend(new_checks)
             artifacts.extend(new_artifacts)
             probes.extend(new_probes)
@@ -382,6 +443,13 @@ def main() -> int:
         by_code = {check["source_code"]: check for check in checks}
         if set(by_code) != set(SOURCE_ORDER) or len(checks) != len(SOURCE_ORDER):
             raise PreflightError(f"Preflight did not produce exactly 18 unique source checks: {sorted(by_code)}")
+        # GSC-SA is complete only with the rows by page and query; page totals alone do not pass.
+        if not by_code["GSC-SA"]["blocking"]:
+            proof, action = page_query_proof([path.resolve() for path in args.gsc_page_query], expected_domain)
+            if proof:
+                by_code["GSC-SA"]["details"]["page_query"] = proof
+            else:
+                by_code["GSC-SA"].update({"blocking": True, "data_status": "partial", "action": action})
         checks = [by_code[source_code] for source_code in SOURCE_ORDER]
         new_source_set = source_set_hash(artifacts)
         artifact_source_codes = {item["source_code"] for item in artifacts}

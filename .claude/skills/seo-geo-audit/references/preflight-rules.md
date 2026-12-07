@@ -44,6 +44,14 @@ does not pass the gate. The lower confidence steps in
 `freshness_thresholds_days` apply only to data that passed preflight and aged
 before evaluation; they do not permit starting a run on stale data.
 
+The one exception is an explicit user decision to reuse a named Screaming Frog
+crawl, recorded as `crawl.stale_crawl_waiver` in the config (`crawl_id`,
+`snapshot_date`, `approved_on`, `reason`). Add it only after the user asked for
+it in chat. It applies to Screaming Frog results whose snapshot falls on that
+date, never to SISTRIX, Ahrefs or files. Each waived source keeps freshness
+`stale`, is recorded as a gap with the reason, and the run can reach at most
+`READY_WITH_GAPS`. Never alter a snapshot date to pass the gate.
+
 The file adapter records filesystem modification time as the immutable saved
 artifact snapshot when no internal export time exists; that does not prove every
 row was generated at that instant. Later staging must keep
@@ -79,3 +87,6 @@ Each blocking row must name exactly what is missing: connection/authentication,
 export type, current snapshot, corrected scope, corrected schema, or a new run
 revision. Do not ask the user again for values already present in the normalized
 config.
+
+`GSC-SA` passes only with the Screaming Frog probe and a complete 12-month page and query export of the `gsc` MCP
+(`--gsc-page-query`): same property, dimensions page and query, no missing result page, ending within 30 days.

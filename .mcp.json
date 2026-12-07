@@ -4,6 +4,15 @@
       "command": "cmd",
       "args": ["/c", "npx", "-y", "chrome-devtools-mcp@latest"]
     },
+    "gsc": {
+      "command": "${USERPROFILE}\\mcp-servers\\mcp-gsc\\.venv\\Scripts\\mcp-gsc.exe",
+      "args": [],
+      "env": {
+        "GSC_OAUTH_CLIENT_SECRETS_FILE": "${USERPROFILE}\\mcp-servers\\gsc-credentials\\client_secrets.json",
+        "GSC_ALLOW_DESTRUCTIVE": "false",
+        "GSC_DATA_STATE": "final"
+      }
+    },
     "duckdb": {
       "command": "uvx",
       "args": [

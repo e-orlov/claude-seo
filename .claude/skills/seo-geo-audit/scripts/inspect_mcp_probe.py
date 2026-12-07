@@ -37,7 +37,7 @@ SECRET_VALUE_PATTERN = re.compile(
     r"(?i)(?:api[_-]?key|access[_-]?token|refresh[_-]?token|authorization)\s*[:=]\s*[\"']?[A-Za-z0-9._-]{16,}"
 )
 ENDPOINT_BY_SOURCE = {
-    "SX-M": "ai.models",
+    "SX-M": "ai.check.overview",
     "SX-O": "ai.check.overview",
     "SX-C": "ai.check.competitors",
     "SX-P": "ai.check.prompts",
@@ -47,6 +47,8 @@ ENDPOINT_BY_SOURCE = {
     "AH-RD": "site-explorer-referring-domains",
     "AH-BB": "site-explorer-broken-backlinks",
 }
+# The overview breakdown spells some model codes differently from the config.
+MODEL_ALIASES = {"ai_mode": "aimode"}
 SOURCES_BY_SERVER = {"screaming_frog": SF_SOURCES, "sistrix": SISTRIX_SOURCES, "ahrefs": AHREFS_SOURCES}
 
 
@@ -189,7 +191,7 @@ def main() -> int:
         if server == "sistrix" and draft["scope"].get("country") != args.expected_country:
             raise PreflightError("SISTRIX probe country does not match audit country")
         if server == "sistrix" and not draft["scope"].get("models"):
-            raise PreflightError("SISTRIX ai.models probe returned no usable models")
+            raise PreflightError("SISTRIX model probe returned no usable models")
         required_models = {item for item in (args.required_models or "").split(",") if item}
         if required_models and not required_models <= set(draft["scope"].get("models", [])):
             raise PreflightError(f"Missing required SISTRIX models: {sorted(required_models - set(draft['scope'].get('models', [])))}")
@@ -234,15 +236,17 @@ def main() -> int:
             required_roles = {"schema", "snapshot", "record_count"}
             if server in {"screaming_frog", "ahrefs"}:
                 required_roles.add("scope_domain")
-            elif result["source_code"] == "SX-M":
-                required_roles.add("scope_model")
             else:
                 required_roles.update({"scope_domain", "scope_country"})
+                if result["source_code"] == "SX-M":
+                    required_roles.add("scope_model")
             if not required_roles <= roles:
                 raise PreflightError(f"{result['source_code']}: missing proof roles {sorted(required_roles - roles)}")
             for assertion in assertions:
                 if assertion["call_id"] not in result["call_ids"]:
                     raise PreflightError(f"{result['source_code']}: assertion uses an unrelated call")
+                if assertion["proof_role"] == "scope_model" and assertion["locator_type"] == "request_parameter":
+                    raise PreflightError(f"{result['source_code']}: models must be proven from the response")
                 kind, parsed = parsed_calls[assertion["call_id"]]
                 try:
                     actual = resolve(kind, parsed, calls[assertion["call_id"]]["request_parameters"], assertion)
@@ -262,7 +266,10 @@ def main() -> int:
                     raise PreflightError(f"{result['source_code']}: record-count proof differs from source result")
             result["semantic_checks"] = descriptions
             if result["source_code"] == "SX-M" and required_models:
-                proven_models = {item.get("expected") for item in assertions if item.get("proof_role") == "scope_model"}
+                proven_models = {
+                    MODEL_ALIASES.get(item.get("expected"), item.get("expected"))
+                    for item in assertions if item.get("proof_role") == "scope_model"
+                }
                 if not required_models <= proven_models:
                     raise PreflightError(f"SX-M: response assertions do not prove models {sorted(required_models - proven_models)}")
             if result["record_count"] == 0:

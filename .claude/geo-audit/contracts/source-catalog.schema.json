@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": ["catalog_version", "catalog_fingerprint", "source_count", "all_sources_required", "source_order", "sources"],
   "properties": {
-    "catalog_version": {"const": "1.0.0"},
+    "catalog_version": {"const": "2.0.0"},
     "catalog_fingerprint": {"$ref": "#/$defs/sha256"},
     "source_count": {"const": 18},
     "all_sources_required": {"const": true},

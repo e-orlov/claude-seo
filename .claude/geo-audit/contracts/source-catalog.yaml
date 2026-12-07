@@ -1,5 +1,5 @@
-catalog_version: 1.0.0
-catalog_fingerprint: 11c936ebce62e6f4a21f85b013bb80a63f08c1a8a79832d08c476efcdd6e7a04
+catalog_version: 2.0.0
+catalog_fingerprint: 0d38b1bf6ebfb42aab7c24048426173c5c9ad25abccd89ad1241c1b4ead90ff3
 source_count: 18
 all_sources_required: true
 source_order:
@@ -312,7 +312,8 @@ sources:
   - search_type
   - dimensions
   freshness_class: visibility_30d
-  preflight_probe: bounded Search Analytics field read and date-range check
+  preflight_probe: bounded Search Analytics field read and date-range check, plus the 12-month page and query export of the
+    gsc MCP
   limitations:
   - only_returned_google_search_measurements
   required: true
@@ -478,18 +479,21 @@ sources:
   - successful_extraction
   valid_empty_policy: zero rows are valid only after every source-level gate passes
 - source_code: SX-M
-  label: SISTRIX AI models
+  label: SISTRIX AI models with brand results
   transport: sistrix_mcp
   artifact_kind: mcp_extraction
-  grain: one returned model record
+  grain: one model record of the overview breakdown
   scope_fields:
+  - brand
+  - domain
+  - country
   - llm_model
-  - llm_label
   - request_timestamp
   freshness_class: visibility_30d
-  preflight_probe: ai.models read
+  preflight_probe: ai.check.overview model-breakdown read
   limitations:
-  - model_availability_does_not_guarantee_brand_rows
+  - lists_only_models_with_results_for_the_audited_scope
+  - not_the_catalog_of_available_sistrix_models
   required: true
   required_for:
   - B06

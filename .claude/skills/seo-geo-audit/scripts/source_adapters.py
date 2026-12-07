@@ -36,12 +36,13 @@ def norm(value: str) -> str:
 
 ALIASES = {
     "date": {"date", "day", "datum", "дата"},
-    "page": {"page", "url", "landing_page", "seite", "страница"},
+    "page": {"page", "top_pages", "url", "landing_page", "seite", "страница"},
     "country": {"country", "land", "страна"},
     "device": {"device", "gerat", "geraet", "устройство"},
     "impressions": {"impressions", "ai_impressions", "impressionen", "показы"},
-    "agent": {"agent", "crawler", "bot", "user_agent", "useragent", "робот", "бот"},
-    "access": {"access", "allowed", "crawlability", "status", "zugriff", "erlaubt", "доступ"},
+    "agent": ("agent", "bot_name", "crawler", "bot", "user_agent", "useragent", "робот", "бот"),
+    # Ordered: a robots.txt verdict outranks a generic status column, which may hold the HTTP code.
+    "access": ("robots_txt", "access", "allowed", "crawlability", "zugriff", "erlaubt", "доступ", "status"),
 }
 
 

@@ -19,14 +19,15 @@ Allowed data basis:
 - Derived intermediate artifacts created from those files
 - Live connection to Screaming Frog SEO Spider via its MCP server (`seospider`)
 - The dedicated GEO workflow additionally permits SISTRIX MCP, but only within an explicitly invoked `/seo-geo-audit` and only for the six `SX-*` source codes defined in `.claude/geo-audit/contracts/source-catalog.yaml`
+- The dedicated GEO workflow requires the `gsc` MCP (Google Search Console, read-only) for the 12-month rows by page and query that belong to `GSC-SA`, only within an explicitly invoked `/seo-geo-audit` and only through `list_properties` and `get_advanced_search_analytics`. Its OAuth sign-in is done by the user. Outside that workflow it is used only on an explicit request, like SISTRIX and Ahrefs
 - The dedicated GEO workflow also permits Ahrefs MCP, only within an explicitly invoked `/seo-geo-audit`, only for `AH-BL`, `AH-RD` and `AH-BB`, and only through the read-only tools listed in `.claude/skills/seo-geo-audit/references/mcp-probes.md`. Beyond the one-row preflight probes and the aggregate reads needed to plan, collection starts only after the user has approved the Ahrefs unit plan. Uploaded Ahrefs exports do not satisfy these sources
 - Outside the GEO workflow, SISTRIX MCP (claude.ai connector) is available in every project under this folder, but only when the user explicitly asks for SISTRIX in the current request. Never call it on your own initiative, for verification or to fill a data gap; a request covers that task only. Label its data `live_external_source`
 - Outside the GEO workflow, Ahrefs MCP (claude.ai connector) is available in every project under this folder, but only when the user explicitly asks for Ahrefs in the current request. Never call it on your own initiative, for verification or to fill a data gap; a request covers that task only. Its tools that create, change, delete or post (projects, keyword lists, Brand Radar reports and prompts, social media posts) need an explicit instruction naming that action. Label its data `live_external_source`. Uploaded Ahrefs exports are ordinary uploaded files
 
 Disallowed unless the user explicitly changes the rules for the current task:
 - Live crawling or scraping outside the Screaming Frog MCP connection
-- Other APIs or MCPs (Google APIs, Moz, DataForSEO, Semrush, further SISTRIX endpoints or Ahrefs tools inside the GEO workflow, SISTRIX or Ahrefs outside it without an explicit request, Firecrawl, generic crawlers) — even if connected and visible in the environment
-- OAuth flows, except connector-managed authentication for the sanctioned SISTRIX and Ahrefs MCPs
+- Other APIs or MCPs (Google APIs other than the sanctioned `gsc` MCP, Moz, DataForSEO, Semrush, further SISTRIX endpoints or Ahrefs tools inside the GEO workflow, SISTRIX or Ahrefs outside it without an explicit request, Firecrawl, generic crawlers) — even if connected and visible in the environment
+- OAuth flows, except connector-managed authentication for the sanctioned SISTRIX and Ahrefs MCPs and the user's own sign-in for the `gsc` MCP
 - Browser automation (chrome-devtools MCP) as an audit data source. The user may explicitly prompt for a specific chrome-devtools task (e.g. a live rendering check); it stays a one-off action, and its output enters an evidence ledger only if the user asks
 - Hidden background automation
 - Claims based on data that was neither uploaded, derived from an upload, nor pulled through a sanctioned source

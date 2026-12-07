@@ -75,7 +75,10 @@ valid-empty rules and the required user actions.
 
 1. Validate or create the audit config; ask only for missing brand, domain,
    country, language, model scope, or file locations.
-2. Perform harmless real reads against Screaming Frog, SISTRIX and Ahrefs MCP.
+2. Perform harmless real reads against Screaming Frog, SISTRIX and Ahrefs MCP, and
+   export the 12-month Search Console rows by page and query through the `gsc` MCP
+   (`references/mcp-probes.md`); pass the saved files to `preflight.py --gsc-page-query`.
+   Without them the run is blocked.
 3. Produce the SISTRIX request plan and the Ahrefs unit plan, and get the user's
    approval of the Ahrefs units before full collection.
 4. Fingerprint and validate all mandatory file inputs, including MHTML as MIME.
@@ -99,6 +102,28 @@ valid-empty rules and the required user actions.
 12. Pass every analysis completion invariant, write the immutable analysis
     package and check it with
     `.claude/geo-audit/scripts/validate_analysis_package.py`. End the skill.
+
+## Implemented factor methods
+
+Methods exist for the blocks T, M, O, B, S and C (`references/factor-methods-t.md`, `-m.md`,
+`-o.md`, `-b.md`, `-s.md`, `-c.md`). Block C also needs the reviewer exports described in
+`references/factor-methods-c.md`: the page texts, the page review and one judgments file per
+rubric factor. Export the
+inputs with `references/analysis-inputs.sql`, describe the artifacts with
+`scripts/analysis/prepare_artifacts.py --run-dir <run> --output
+<inputs>/artifacts.json`, then run `scripts/analysis/run_factors.py --inputs
+<inputs> --settings <settings.json> --output <output>` and load the rows into the
+factor and evidence draft tables. Assemble and validate the package with
+`scripts/analysis/build_package.py --run-dir <run> --results <output> --clustering <clustering.json>
+--output <run>/output/analysis-package.json`. Concrete observations that the factor
+recommendations do not name (a wrong address, a missing notice) go into
+`<run>/analysis/reviewer_recommendations.json` as `{factor_id, problem, action,
+why_important, effort, risk}` before the build; verify each against the saved page text.
+Never replace a factor without a method by a guess.
+This repository is public: client names, domains, values and observations never go into
+code, tests or references. They belong in the run settings: `factor_notes`
+(`{factor_id: [limitation]}`), `package_notes`, `confusable_name_patterns` and
+`sentiment_benchmark`.
 
 ## Implemented preflight commands
 

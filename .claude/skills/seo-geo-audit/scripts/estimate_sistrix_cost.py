@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from preflight_common import atomic_write_json, utc_now
 
 
-ENDPOINTS = ["ai.models", "ai.check.overview", "ai.check.competitors", "ai.check.prompts", "ai.check.prompts.count", "ai.check.sources"]
+ENDPOINTS = ["ai.check.overview", "ai.check.competitors", "ai.check.prompts", "ai.check.prompts.count", "ai.check.sources"]
 DOCS = {
     "mcp": "https://www.sistrix.com/api/connection-to-chatbot-ai/technical-information-mcp/",
     "limits": "https://www.sistrix.com/api/limitations/",
@@ -64,12 +64,12 @@ def build_plan(model_count: int, page_size: int | None, counts: dict[str, dict[s
     request_bounds: dict[str, list[int | None]] = {key: [] for key in ("lower", "expected", "upper")}
     credit_bounds: dict[str, list[int | None]] = {key: [] for key in ("lower", "expected", "upper")}
     for endpoint in ENDPOINTS:
-        loops = 1 if endpoint in {"ai.models", "ai.check.overview"} else model_count
+        loops = 1 if endpoint == "ai.check.overview" else model_count
         row_bounds = counts.get(endpoint, {})
         endpoint_requests = {}
         endpoint_credits = {}
         for bound in ("lower", "expected", "upper"):
-            if endpoint in {"ai.models", "ai.check.overview"}:
+            if endpoint == "ai.check.overview":
                 requests = 1
             elif endpoint == "ai.check.prompts.count":
                 requests = loops

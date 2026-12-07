@@ -1,6 +1,6 @@
 # GEO Audit Contracts
 
-Contract version: `1.0.0`  
+Contract version: `2.0.0`  
 Scoring policy version: `1.0.0`  
 Scoring policy fingerprint: `sha256:77da1451409845f6ba53d97f90071c92a4b26cc248f8d6b2bbc5634aaebe89ed`
 
@@ -59,6 +59,14 @@ fingerprint, updated boundary fixtures and a passing regression suite.
   increment the run revision and append a migration event.
 - Policy changes follow their own immutable semantic version and regression
   suite; a catalog version bump cannot silently alter scoring.
+
+## Source catalog 2.0.0
+
+The SISTRIX MCP connector offers no `ai.models` call. `SX-M` is therefore read
+from the model breakdown of `ai.check.overview`. It lists only models with
+results for the audited brand, domain and country, so it cannot show which other
+models SISTRIX offers. A configured model without results stays unproven and
+blocks the run. The factor catalog and the scoring policy are unchanged.
 
 ## Source-level gate
 

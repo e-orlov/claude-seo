@@ -24,7 +24,7 @@ Perform bounded reads that prove:
 3. stored original response HTML (`RAW`);
 4. stored rendered DOM for the same URL (`REN`);
 5. Lighthouse/PageSpeed lab fields and device context (`PSI`);
-6. Search Analytics data and date range (`GSC-SA`);
+6. Search Analytics data and date range (`GSC-SA`; also needs the page and query export below);
 7. URL Inspection fields or successful bounded inspection read (`GSC-UI`).
 
 Discover export filters and fields before requesting them; preserve their exact
@@ -39,26 +39,29 @@ Official reference:
 
 Use OAuth-managed SISTRIX MCP authentication. Run, in order:
 
-1. `ai.models`;
-2. minimal `ai.check.overview` for the configured brand/domain/country;
-3. bounded schema reads for `ai.check.competitors`, `ai.check.prompts`,
+1. minimal `ai.check.overview` for the configured brand/domain/country (it
+   proves `SX-O` and, through its model breakdown, `SX-M`);
+2. bounded schema reads for `ai.check.competitors`, `ai.check.prompts`,
    `ai.check.prompts.count` and `ai.check.sources`;
-4. `estimate_sistrix_cost.py` before full pagination.
+3. `estimate_sistrix_cost.py` before full pagination.
 
 Map these endpoint semantics to source codes exactly:
 
 | Source | Endpoint |
 |---|---|
-| `SX-M` | `ai.models` |
+| `SX-M` | `ai.check.overview` (model breakdown) |
 | `SX-O` | `ai.check.overview` |
 | `SX-C` | `ai.check.competitors` |
 | `SX-P` | `ai.check.prompts` |
 | `SX-PC` | `ai.check.prompts.count` |
 | `SX-S` | `ai.check.sources` |
 
-The selected model set must be contained in the live `ai.models` result. For
-`all_available`, store the exact returned model codes; do not substitute the
-six historically known labels.
+The connector offers no `ai.models` call. The selected model set must be
+contained in the live model breakdown of the overview, proven by `scope_model`
+assertions on the response; `ai_mode` there is the config code `aimode`. For
+`all_available`, store the returned model codes. The breakdown lists only models
+with results for the audited scope. In `geo_sistrix_models`, `llm_label` is the
+model code and `tracking_model` is false.
 
 SISTRIX is read through MCP only; there is no direct-API path. SISTRIX documents
 that MCP calls consume zero API credits. Still record the planned number of MCP
@@ -69,7 +72,6 @@ Official references:
 
 - [SISTRIX MCP authentication and credit behavior](https://www.sistrix.com/api/connection-to-chatbot-ai/technical-information-mcp/)
 - [SISTRIX API limits](https://www.sistrix.com/api/limitations/)
-- [SISTRIX AI models](https://www.sistrix.com/api/ai/ai-models/)
 - [AI Check overview](https://www.sistrix.com/api/ai-check/ai-check-overview/)
 - [AI Check competitors](https://www.sistrix.com/api/ai-check/ai-check-competitors/)
 - [AI Check prompts](https://www.sistrix.com/api/ai-check/ai-check-prompts/)
@@ -99,6 +101,17 @@ Probe each of the three sources with `limit=1` and the field selection of
 Full collection uses the parameters and fields of the approved unit plan. Save
 large responses straight to the run's `raw/` directory.
 
+All three source reads are sorted by Domain Rating, highest first, so a row
+limit only cuts off the weakest domains. Never collect them unsorted or in
+another order. When a limit is reached, record the lowest Domain Rating that
+was still returned.
+
+The connector returned at most 250 rows per call (observed 2026-12-04). Read
+further pages with a Domain Rating filter below the last returned value plus
+half a rounding step, and remove duplicates. The filter works on unrounded
+values, so check every page boundary with a narrow two-field window read and
+fetch any missing domain. Domains tied at DR 0 cannot be paged this way.
+
 Run the planner after reading remaining units. Preflight blocks `AH-BL` until the
 embedded plan matches the configured limits, its upper bound fits the remaining
 units and `confirmed_by_user` is true.
@@ -123,12 +136,27 @@ and endpoint mappings, and writes a hashed package. `preflight.py` accepts only
 that verified package and rechecks every referenced response hash.
 
 Every source result needs proof roles for schema, snapshot and record count.
-Screaming Frog results additionally need `scope_domain`; `SX-M` needs
-`scope_model`; the other SISTRIX results need `scope_domain` and
-`scope_country`; Ahrefs results need `scope_domain`, and `details.endpoint` must
+Screaming Frog results additionally need `scope_domain`; SISTRIX results need
+`scope_domain` and `scope_country`, and `SX-M` also `scope_model`; Ahrefs results need `scope_domain`, and `details.endpoint` must
 name the tool of the source. Use `request_parameter` locators when an endpoint does not echo
 its requested scope. A `record_count` assertion must equal the count stored in
 the source result; `length_equals` is available for returned arrays/nodes.
 
 Synthetic fixtures are for unit tests only. A client audit requires responses
 created by MCP calls made during that audit run.
+
+## Search Console by page and query (`gsc` MCP, part of `GSC-SA`, mandatory)
+
+Server `gsc` in `.mcp.json` ([AminForou/mcp-gsc](https://github.com/AminForou/mcp-gsc), installed under
+`%USERPROFILE%\mcp-servers\mcp-gsc`, read-only). It needs the user's OAuth client file
+`%USERPROFILE%\mcp-servers\gsc-credentials\client_secrets.json` and the user's own sign-in.
+
+1. `list_properties`: take the property of the audit domain (`sc-domain:<domain>` preferred). Do not report other
+   properties of the account.
+2. `get_advanced_search_analytics` with `dimensions="page,query"`, `search_type="WEB"`, `data_state="final"`,
+   `row_limit=25000` and the date range of the Screaming Frog Search Console data (past 12 months). Page with
+   `start_row` = `next_start_row` until `has_more` is false.
+3. Save every response unchanged as `<run>/raw/gsc_page_query_NN.json`, stage the rows into `geo_gsc_page_query`
+   (with `run_id`) and pass all files to `preflight.py --gsc-page-query`.
+
+Use only read tools. Never add or delete properties or sitemaps. Without a complete export `GSC-SA` blocks the run.

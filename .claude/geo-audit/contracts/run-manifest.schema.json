@@ -43,7 +43,7 @@
         "policy_version", "policy_fingerprint"
       ],
       "properties": {
-        "source_catalog_version": {"const": "1.0.0"},
+        "source_catalog_version": {"const": "2.0.0"},
         "source_catalog_fingerprint": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
         "factor_catalog_version": {"const": "1.0.0"},
         "factor_catalog_fingerprint": {"type": "string", "pattern": "^[a-f0-9]{64}$"},

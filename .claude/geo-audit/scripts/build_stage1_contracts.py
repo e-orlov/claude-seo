@@ -25,6 +25,8 @@ FIXTURE_DIR = GEO_DIR / "fixtures"
 POLICY_SOURCE = CONTRACT_DIR / "scoring-matrix.yaml"
 FACTOR_MATRIX_SOURCE = GEO_DIR / "source" / "GEO_audit_sources_and_factor_matrix_FINAL.md"
 CATALOG_VERSION = "1.0.0"
+# 2.0.0: SX-M is read from the ai.check.overview model breakdown.
+SOURCE_CATALOG_VERSION = "2.0.0"
 
 
 SOURCE_METADATA: dict[str, dict[str, Any]] = {
@@ -75,7 +77,7 @@ SOURCE_METADATA: dict[str, dict[str, Any]] = {
         "grain": "one returned Search Analytics dimension row",
         "scope_fields": ["property", "date_range", "search_type", "dimensions"],
         "freshness_class": "visibility_30d",
-        "preflight_probe": "bounded Search Analytics field read and date-range check",
+        "preflight_probe": "bounded Search Analytics field read and date-range check, plus the 12-month page and query export of the gsc MCP",
         "limitations": ["only_returned_google_search_measurements"],
     },
     "GSC-UI": {
@@ -129,14 +131,14 @@ SOURCE_METADATA: dict[str, dict[str, Any]] = {
         "limitations": ["bounded_to_returned_rows_of_the_ahrefs_broken_backlink_report"],
     },
     "SX-M": {
-        "label": "SISTRIX AI models",
+        "label": "SISTRIX AI models with brand results",
         "transport": "sistrix_mcp",
         "artifact_kind": "mcp_extraction",
-        "grain": "one returned model record",
-        "scope_fields": ["llm_model", "llm_label", "request_timestamp"],
+        "grain": "one model record of the overview breakdown",
+        "scope_fields": ["brand", "domain", "country", "llm_model", "request_timestamp"],
         "freshness_class": "visibility_30d",
-        "preflight_probe": "ai.models read",
-        "limitations": ["model_availability_does_not_guarantee_brand_rows"],
+        "preflight_probe": "ai.check.overview model-breakdown read",
+        "limitations": ["lists_only_models_with_results_for_the_audited_scope", "not_the_catalog_of_available_sistrix_models"],
     },
     "SX-O": {
         "label": "SISTRIX AI Check overview",
@@ -275,7 +277,7 @@ def build_source_catalog(policy: dict[str, Any]) -> dict[str, Any]:
         }
         sources.append(entry)
     catalog = {
-        "catalog_version": CATALOG_VERSION,
+        "catalog_version": SOURCE_CATALOG_VERSION,
         "catalog_fingerprint": "",
         "source_count": 18,
         "all_sources_required": True,

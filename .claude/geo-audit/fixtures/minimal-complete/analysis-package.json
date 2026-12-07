@@ -18,8 +18,8 @@
   "contract": {
     "factor_catalog_fingerprint": "3ac10563160965636731a9cb46e96c303b3c707a058e8cb0858b1f5fbfaf1e5a",
     "factor_catalog_version": "1.0.0",
-    "source_catalog_fingerprint": "11c936ebce62e6f4a21f85b013bb80a63f08c1a8a79832d08c476efcdd6e7a04",
-    "source_catalog_version": "1.0.0"
+    "source_catalog_fingerprint": "0d38b1bf6ebfb42aab7c24048426173c5c9ad25abccd89ad1241c1b4ead90ff3",
+    "source_catalog_version": "2.0.0"
   },
   "created_at": "2026-09-15T00:00:00Z",
   "evidence": [],
@@ -1835,7 +1835,7 @@
   "limitations": [
     "Synthetic package validates structure only; it is not an audit result."
   ],
-  "package_sha256": "0317b49352ccf8e4cf2433ac6c7465b5286f26225ecc8dffc2226a14095f664d",
+  "package_sha256": "11fabe2eb0616c72b4412ebd0c3909bfedcec36a686a779374a57840179725d6",
   "package_type": "geo_analysis_package",
   "policy": {
     "fingerprint": "77da1451409845f6ba53d97f90071c92a4b26cc248f8d6b2bbc5634aaebe89ed",

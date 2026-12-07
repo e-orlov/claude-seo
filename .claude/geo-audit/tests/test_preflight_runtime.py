@@ -36,7 +36,7 @@ AH_ENDPOINTS = {
     "AH-BB": "site-explorer-broken-backlinks",
 }
 SX_ENDPOINTS = {
-    "SX-M": "ai.models",
+    "SX-M": "ai.check.overview",
     "SX-O": "ai.check.overview",
     "SX-C": "ai.check.competitors",
     "SX-P": "ai.check.prompts",
@@ -49,7 +49,24 @@ def now() -> str:
     return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
-def run_script(name: str, *arguments: str, expected: int = 0) -> subprocess.CompletedProcess[str]:
+def gsc_page_query(root: Path, site: str = "sc-domain:example.com", days: int = 364, has_more: bool = False) -> Path:
+    """A saved gsc MCP response with Search Console rows by page and query."""
+    end = dt.date.today() - dt.timedelta(days=3)
+    path = root / "gsc_page_query_01.json"
+    path.write_text(json.dumps({
+        "site_url": site, "dimensions": ["page", "query"],
+        "date_range": {"start": (end - dt.timedelta(days=days)).isoformat(), "end": end.isoformat()},
+        "pagination": {"start_row": 0, "has_more": has_more, "next_start_row": None},
+        "rows": [{"page": "https://example.com/a", "query": "a", "clicks": 1, "impressions": 20}],
+    }), encoding="utf-8")
+    return path
+
+
+def run_script(name: str, *arguments: str, expected: int = 0, page_query: bool = True) -> subprocess.CompletedProcess[str]:
+    # Every preflight with a Screaming Frog probe also gets the page and query export, unless a test leaves it out.
+    if page_query and name == "preflight.py" and "--sf-probe" in arguments:
+        manifest = Path(arguments[arguments.index("--manifest") + 1])
+        arguments = (*arguments, "--gsc-page-query", str(gsc_page_query(manifest.parent)))
     result = subprocess.run(
         [sys.executable, str(SCRIPT_DIR / name), *arguments],
         cwd=REPO_ROOT,
@@ -112,7 +129,7 @@ def synthetic_mhtml() -> bytes:
 
 def create_probe(
     root: Path, server: str, partial_code: str | None = None, confirmed: bool = True,
-    mode: str = "subdomains", expected_exit: int = 0,
+    mode: str = "subdomains", expected_exit: int = 0, snapshot: str | None = None,
 ) -> Path:
     codes = {"screaming_frog": SF_CODES, "sistrix": SX_CODES, "ahrefs": list(AH_ENDPOINTS)}[server]
     cost_plan = None
@@ -125,7 +142,7 @@ def create_probe(
     response = {
         "domain": "example.com",
         "country": "de" if server == "sistrix" else None,
-        "snapshot_at": now(),
+        "snapshot_at": snapshot or now(),
         "counts": {code: 1 for code in codes},
         "models": ["chatgpt", "aio"],
     }
@@ -148,7 +165,7 @@ def create_probe(
             "data_status": "partial" if code == partial_code else "present",
             "scope_status": "match",
             "freshness_status": "current",
-            "snapshot_at": now(),
+            "snapshot_at": response["snapshot_at"],
             "record_count": 1,
             "valid_empty": False,
             "semantic_checks": ["draft"],
@@ -347,7 +364,7 @@ class PreflightRuntimeTests(unittest.TestCase):
     def test_cost_plan_keeps_unknown_upper_bound(self) -> None:
         plan = build_plan(2, None, {})
         self.assertEqual(plan["total_credit_bounds"], {"lower": 0, "expected": 0, "upper": 0})
-        self.assertEqual(plan["total_request_bounds"]["lower"], 10)
+        self.assertEqual(plan["total_request_bounds"]["lower"], 9)
         self.assertIsNone(plan["total_request_bounds"]["upper"])
 
     def test_probe_assertions_are_response_anchored(self) -> None:
@@ -375,6 +392,43 @@ class PreflightRuntimeTests(unittest.TestCase):
                 cwd=REPO_ROOT, text=True, capture_output=True, check=False,
             )
             self.assertNotEqual(result.returncode, 0)
+
+    def test_ahrefs_reads_take_the_strongest_domains_first(self) -> None:
+        limits = {"max_backlink_rows": 10, "max_refdomain_rows": 10, "max_broken_rows": 10}
+        reads = build_unit_plan(limits, 120, 1_000_000, False)["reads"]
+        self.assertEqual(
+            {read["source_code"]: read["parameters"]["order_by"] for read in reads},
+            {
+                "AH-BL": ["domain_rating_source:desc"],
+                "AH-RD": ["domain_rating:desc"],
+                "AH-BB": ["domain_rating_source:desc"],
+            },
+        )
+
+    def test_model_proof_comes_from_the_overview_response(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            create_probe(root, "sistrix")
+            response = json.loads((root / "sistrix-response.json").read_text(encoding="utf-8"))
+            response["models"] = ["chatgpt", "ai_mode"]
+            write_json(root / "sistrix-response.json", response)
+            draft = json.loads((root / "sistrix-draft.json").read_text(encoding="utf-8"))
+            draft["scope"]["models"] = ["chatgpt", "aimode"]
+            proofs = [item for item in draft["source_results"][0]["assertions"] if item["proof_role"] == "scope_model"]
+            proofs[1]["expected"] = "ai_mode"
+
+            def inspect(expected: int) -> subprocess.CompletedProcess[str]:
+                write_json(root / "model-draft.json", draft)
+                return run_script(
+                    "inspect_mcp_probe.py", "--draft", str(root / "model-draft.json"),
+                    "--output", str(root / "model-probe.json"), "--expected-domain", "example.com",
+                    "--expected-country", "de", "--required-models", "chatgpt,aimode", expected=expected,
+                )
+
+            inspect(0)
+            draft["calls"][0]["request_parameters"]["models"] = ["chatgpt"]
+            proofs[0].update({"locator_type": "request_parameter", "locator": "/models"})
+            self.assertIn("proven from the response", inspect(1).stderr)
 
     def test_sistrix_xml_shape_and_attributes_are_inspectable(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -407,6 +461,11 @@ class PreflightRuntimeTests(unittest.TestCase):
                 "--manifest", str(manifest_path), "--sf-probe", str(sf_probe), "--sistrix-probe", str(sx_probe),
                 "--ahrefs-probe", str(ah_probe),
             ]
+            blocked = json.loads(run_script("preflight.py", *arguments, expected=2, page_query=False).stdout)
+            self.assertEqual(blocked["status"], "BLOCKED")
+            for bad in (gsc_page_query(root, site="sc-domain:other.org"), gsc_page_query(root, days=89), gsc_page_query(root, has_more=True)):
+                result = run_script("preflight.py", *arguments, "--gsc-page-query", str(bad), expected=2, page_query=False)
+                self.assertEqual(json.loads(result.stdout)["status"], "BLOCKED")
             ready = json.loads(run_script("preflight.py", *arguments).stdout)
             self.assertEqual(ready["status"], "READY")
             manifest = load_manifest(manifest_path)
@@ -482,6 +541,39 @@ class PreflightRuntimeTests(unittest.TestCase):
         self.assertEqual(parameters["AH-BL"]["history"], f"since:{plan['baseline_date']}")
         self.assertNotIn("history", parameters["AH-BB"])
         self.assertEqual(plan["total_unit_bounds"]["upper"], 15000 + 7000 + 50 + 200)
+
+    def test_stale_crawl_passes_only_with_matching_waiver(self) -> None:
+        old = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=23)).replace(microsecond=0)
+        snapshot = old.isoformat().replace("+00:00", "Z")
+        waiver = {"crawl_id": "crawl-1", "approved_on": now()[:10], "reason": "User chose to reuse the audited crawl."}
+        cases = (
+            (None, "BLOCKED", 2),
+            ({**waiver, "snapshot_date": "2000-01-01"}, "BLOCKED", 2),
+            ({**waiver, "snapshot_date": snapshot[:10]}, "READY_WITH_GAPS", 0),
+        )
+        for configured, expected_state, exit_code in cases:
+            with tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                config = valid_config(root)
+                if configured:
+                    config["crawl"]["stale_crawl_waiver"] = configured
+                write_json(root / "audit.json", config)
+                created = json.loads(run_script("init_run.py", "--config", str(root / "audit.json"), "--run-root", str(root / "runs")).stdout)
+                result = json.loads(run_script(
+                    "preflight.py", "--manifest", created["manifest_path"],
+                    "--sf-probe", str(create_probe(root, "screaming_frog", snapshot=snapshot)),
+                    "--sistrix-probe", str(create_probe(root, "sistrix")),
+                    "--ahrefs-probe", str(create_probe(root, "ahrefs")), expected=exit_code,
+                ).stdout)
+                self.assertEqual(result["status"], expected_state)
+
+    def test_bot_access_export_prefers_robots_verdict_over_status(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "bot_crawl_test.csv"
+            path.write_text("Bot Name,Status,Robots.txt\nGPTBot,200,Allowed example.com\n", encoding="utf-8")
+            result = inspect_tabular(path, "DJ", "example.com", "crawl_14d")
+            self.assertFalse(result["check"]["blocking"])
+            self.assertEqual(result["check"]["details"]["semantic_mapping"], {"agent": "Bot Name", "access": "Robots.txt"})
 
 
 if __name__ == "__main__":
