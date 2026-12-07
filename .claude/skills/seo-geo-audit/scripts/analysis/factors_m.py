@@ -89,8 +89,9 @@ def counts_check(data: Dataset, factor_id: str) -> Measurement:
     checks.run("counts_are_non_negative_integers",
                all(isinstance(v, int) and v >= 0 for v in [got["total"], *got["models"].values(), *got["countries"].values()]))
     checks.run("only_the_configured_country", set(got["countries"]) == {country}, f"countries {sorted(got['countries'])}")
-    checks.run("configured_models_have_rows", all(m in got["models"] for m in models),
-               f"missing {[m for m in models if m not in got['models']]}")
+    # A model without a hit for the brand alone or the domain alone is a zero, not a gap, when the combined scope lists it.
+    listed = set(got["models"]) | set(overview(data, "combined_all_models")["models"])
+    checks.run("configured_models_have_rows", all(m in listed for m in models), f"missing {[m for m in models if m not in listed]}")
     return finish(factor_id, "SX-O", "overview scope", "geo_sistrix_overview.response_json", checks, 0.0,
                   {"scope": scope, "total": got["total"], "per_model": got["models"], "configured_scope_count":
                    {m: got["models"].get(m) for m in models}, "per_country": got["countries"]},
@@ -164,14 +165,27 @@ def m06(data: Dataset) -> Measurement:
                    "records carry only the brand name"])
 
 
+def daily_series(data: Dataset) -> list[dict[str, Any]]:
+    """One row per day: the prompt counts of the configured models added up. A day counts only when every model has a value."""
+    country, models = configured(data)
+    rows = [r for r in data.export("sx_prompt_counts") if r.get("country", country) == country and code(r["llm_model"]) in models]
+    expected = {code(r["llm_model"]) for r in rows}
+    days: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in rows:
+        days[str(row["data_date"])[:10]].append(row)
+    return [{"data_date": day, "country": country, "prompt_count": sum(r["prompt_count"] for r in group),
+             "scope_sha256": "+".join(sorted({r.get("scope_sha256", "") for r in group}))}
+            for day, group in sorted(days.items()) if {code(r["llm_model"]) for r in group} == expected]
+
+
 def m07(data: Dataset) -> Measurement:
     rows = data.export("sx_prompts")
     got = overview(data, "combined_all_models")
     _, models = configured(data)
     expected = sum(got["models"].get(m, 0) for m in models)
-    latest = max(data.export("sx_prompt_counts"), key=lambda r: r["data_date"])
+    latest = daily_series(data)[-1]
     checks = Checks()
-    checks.run("prompt_texts_are_unique", len({r["prompt_text"] for r in rows}) == len(rows))
+    checks.run("prompt_texts_are_unique_per_model", len({(r["prompt_text"], r.get("llm_model")) for r in rows}) == len(rows))
     checks.run("records_equal_overview_count", len(rows) == expected, f"records {len(rows)} vs overview {expected}")
     checks.run("records_equal_latest_daily_count", len(rows) == latest["prompt_count"],
                f"records {len(rows)} vs {latest['data_date']} {latest['prompt_count']}")
@@ -201,7 +215,7 @@ def m08(data: Dataset) -> Measurement:
     rows = source_rows(data)
     checks = Checks()
     checks.run("every_record_has_a_valid_url", all(r["host"] for r in rows), f"{sum(not r['host'] for r in rows)} without host")
-    checks.run("source_urls_are_unique", len({r["source_url"] for r in rows}) == len(rows))
+    checks.run("source_urls_are_unique_per_model", len({(r["source_url"], r.get("llm_model")) for r in rows}) == len(rows))
     checks.run("host_and_domain_counts_are_consistent",
                len({r["domain"] for r in rows}) <= len({r["host"] for r in rows}) <= len({r["source_url"] for r in rows}))
     return finish("M08", "SX-S", "cited source record", "geo_sistrix_sources", checks, missing_field_rate(rows, ("source_domain", "response_json")),
@@ -280,14 +294,13 @@ def m12(data: Dataset) -> Measurement:
 
 
 def m13(data: Dataset) -> Measurement:
-    country, models = configured(data)
-    rows = [r for r in data.export("sx_prompt_counts") if r["country"] == country and code(r["llm_model"]) in models]
+    rows = daily_series(data)
     window = data.settings["trend_window_days"]
     end = max(dt.date.fromisoformat(r["data_date"][:10]) for r in rows)
     start = end - dt.timedelta(days=window - 1)
     inside = {dt.date.fromisoformat(r["data_date"][:10]): r for r in rows
               if start <= dt.date.fromisoformat(r["data_date"][:10]) <= end and r["prompt_count"] >= 0}
-    scopes = {(r["country"], code(r["llm_model"]), r["scope_sha256"]) for r in inside.values()}
+    scopes = {(r["country"], r["scope_sha256"]) for r in inside.values()}
     first, last = inside[min(inside)]["prompt_count"], inside[max(inside)]["prompt_count"]
     units = {f"day_{start + dt.timedelta(days=i)}" for i in range(window)}
     affected = {f"day_{d}": ["no_value"] for d in (start + dt.timedelta(days=i) for i in range(window)) if d not in inside}

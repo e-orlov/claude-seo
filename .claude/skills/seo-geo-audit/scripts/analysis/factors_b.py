@@ -16,7 +16,7 @@ from html.parser import HTMLParser
 from typing import Any, Callable
 
 from analysis_common import AnalysisError, Dataset, Measurement, as_object, rate
-from factors_m import Checks, configured, gai_sheets, overview
+from factors_m import Checks, configured, daily_series, gai_sheets, overview
 from factors_o import normalize_target
 
 SCORES = (0, 0.5, 1, None)
@@ -46,9 +46,14 @@ def answers(data: Dataset) -> dict[str, dict[str, str]]:
             for r in data.export("sx_answers")}
 
 
+def brand_pattern(terms: list[str]) -> re.Pattern:
+    """A brand term counts only at the start of a word: "x trust" must not match inside "and trust"."""
+    return re.compile("|".join(rf"(?<!\w){re.escape(t)}" for t in terms), re.I)
+
+
 def brand_answers(data: Dataset) -> dict[str, dict[str, str]]:
-    terms = [t.casefold() for t in data.settings["brand_terms"]]
-    return {k: v for k, v in answers(data).items() if any(t in v["text"].casefold() for t in terms)}
+    pattern = brand_pattern(data.settings["brand_terms"])
+    return {k: v for k, v in answers(data).items() if pattern.search(v["text"])}
 
 
 def comparison_answers(data: Dataset) -> dict[str, dict[str, str]]:
@@ -137,9 +142,9 @@ def b01(data: Dataset) -> Measurement:
     sentiment_brand = {r["brand"] for r in data.export("sentiment")}
     checks.run("sentiment_brand_equals_the_audit_brand", {b.casefold() for b in sentiment_brand} == {data.settings["own_brand"].casefold()})
     if any(set(s["models"]) - set(models) for s in scopes):
-        warnings.append("overview lists models beyond the configured ones; only the configured model is used")
+        warnings.append("overview lists models beyond the configured ones; only the configured models are used")
     domain_scope = next(r for r in rows if r["visibility_scope"] == "domain_prompt_count_series")
-    domain_overview = overview(data, "domain_all_models")["models"].get(models[0])
+    domain_overview = count_for(data, "domain_all_models")
     if domain_overview != domain_scope["prompt_count"]:
         warnings.append(f"domain-only count of the overview ({domain_overview}) differs from the latest daily value "
                         f"({domain_scope['prompt_count']}) of the same scope")
@@ -178,9 +183,7 @@ def latest_value(rows: list[dict[str, Any]]) -> int:
 
 def series_of(data: Dataset, scope: str) -> list[dict[str, Any]]:
     if scope == "combined":
-        _, models = configured(data)
-        return [{"date": r["data_date"], "prompt_count": r["prompt_count"]} for r in data.export("sx_prompt_counts")
-                if code(r["llm_model"]) in models]
+        return [{"date": r["data_date"], "prompt_count": r["prompt_count"]} for r in daily_series(data)]
     row = next(r for r in data.export("sx_overview") if r["visibility_scope"] == f"{scope}_prompt_count_series")
     return (as_object(row["response_json"]) or {})["count"]
 
@@ -250,7 +253,7 @@ def b08(data: Dataset) -> Measurement:
     return Measurement(
         "B08", "SX-P", "prompt record", "geo_sistrix_prompts", {f"expected_{i}" for i in range(expected)},
         {f"expected_{i}" for i in range(min(len(complete), expected))}, {}, url_units=False, scope_type="source_corpus",
-        metrics={"record_coverage_rate": rate(min(len(complete), expected), expected)}, counts=(len(complete), expected),
+        metrics={"record_coverage_rate": rate(min(len(complete), expected), expected)}, counts=(min(len(complete), expected), expected),
         observed={"returned": len(rows), "complete": len(complete), "expected_from_overview": expected},
         limitations=["the expected count is the overview count of the configured scope, a platform-defined corpus"],
     )
@@ -290,12 +293,18 @@ def b14(data: Dataset) -> Measurement:
     names = [squash(n) for n in (data.settings["own_brand"], *data.settings["brand_terms"])]
     branded = {u for u, v in units.items() if any(n in squash(v["prompt"]) for n in names)}
     free = set(rows) - branded
+    by_model = {model: {"judged": 0, "prominent": 0, "source_only": 0} for model in sorted({units[u]["model"] for u in rows})}
+    for unit, row in rows.items():
+        counts = by_model[units[unit]["model"]]
+        counts["judged"] += 1
+        counts["prominent"] += bool(row["prominent"])
+        counts["source_only"] += bool(row.get("source_only"))
     return Measurement(
         "B14", "SX-P", "brand-containing answer", "export_judgments_b14", set(units), set(rows), {u: [rows[u]["reason"]] for u in set(rows) - flagged},
         url_units=False, scope_type="source_corpus", metrics={"prominent_answer_rate": rate(len(flagged), len(rows))},
         counts=(len(flagged), len(rows)),
         observed={"prominent": len(flagged), "judged": len(rows), "prompts_naming_the_brand": len(branded),
-                  "prominent_in_prompts_without_the_brand": len(flagged & free), "prompts_without_the_brand": len(free)},
+                  "prominent_in_prompts_without_the_brand": len(flagged & free), "prompts_without_the_brand": len(free), "by_model": by_model},
         limitations=["prominence means the lead, a top-three list position or the primary recommendation; prompts that name the brand "
                      "make a lead mention likely"], confidence_cap="medium",
     )

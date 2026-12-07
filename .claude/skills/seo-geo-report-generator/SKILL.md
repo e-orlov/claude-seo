@@ -26,7 +26,10 @@ does not collect data or perform new analysis.
 
 - Run only after the user explicitly invokes `/seo-geo-report-generator`.
 - Never invoke it automatically from `seo-geo-audit`.
-- Read only the supplied analysis package and `.claude/geo-audit/contracts/`.
+- Read only the supplied analysis package, `.claude/geo-audit/contracts/` and,
+  when it lies next to the package, `brand-facts.json` (pass it to `render.py
+  --brand-facts`). It holds measured values on the brand in AI answers over all
+  SISTRIX models, shown without rating.
 - Do not call Screaming Frog, SISTRIX or another MCP/API; do not open Ahrefs,
   Dejan, GSC, MHTML, crawl HTML, DuckDB or arbitrary notes to fill a gap.
 

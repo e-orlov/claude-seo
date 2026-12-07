@@ -275,7 +275,23 @@ def table(doc, header: list[str], widths: list[float], rows: list[list[str]], co
         column.set(qn("w:w"), str(int(width * 567)))
 
 
-def document(domain: str, date_label: str, package: dict, shown: list[dict], policy: dict) -> Document:
+def fact_section(doc, facts: dict) -> None:
+    """Measured values without rating, printed as the analysis wrote them. Every table ends with Evidenz."""
+    h(doc, facts["title"], 1)
+    bt(doc, facts["intro"])
+    for block in facts["tables"]:
+        if block["columns"][-1] != "Evidenz" or any(len(r) != len(block["columns"]) for r in block["rows"]):
+            raise ValueError(f"brand facts: table '{block['title']}' needs matching rows and Evidenz as last column")
+        h(doc, block["title"], 2).paragraph_format.keep_with_next = True
+        bt(doc, block["note"]).paragraph_format.keep_with_next = True
+        table(doc, block["columns"], block["widths"], block["rows"], {}, 8)
+        for row in doc.tables[-1].rows[:-1]:  # a short fact table stays on one page, together with its title
+            for cell in row.cells:
+                for paragraph in cell.paragraphs:
+                    paragraph.paragraph_format.keep_with_next = True
+
+
+def document(domain: str, date_label: str, package: dict, shown: list[dict], policy: dict, facts: dict | None = None) -> Document:
     doc = Document()
     section = doc.sections[0]
     section.orientation = WD_ORIENT.LANDSCAPE
@@ -317,9 +333,11 @@ def document(domain: str, date_label: str, package: dict, shown: list[dict], pol
         bt(doc, line)
     h(doc, "Datengrundlage", 2)
     brand_shown = any(r["block_id"] == "B" for r in shown)
-    for line in package["limitations"]:  # notes on AI answer data only when a finding rests on it
-        if not line.startswith(("Mangels Datenbasis", "Über ihre Aktualitätsgrenze")) and (brand_shown or "KI-Antworten" not in line):
+    for line in package["limitations"]:  # notes on AI answer data only when a finding rests on it; the fact section states its own basis
+        if not line.startswith(("Mangels Datenbasis", "Über ihre Aktualitätsgrenze")) and (brand_shown and not facts or "KI-Antworten" not in line):
             bt(doc, line)
+    if facts:
+        fact_section(doc, facts)
     h(doc, "Schwellenwerte für Rot und Gelb", 1)
     bt(doc, "Diese Werte sind überwiegend Festlegungen dieses Audits. Gelb wird nur vergeben, wenn keine Bedingung für Rot erfüllt ist. "
             "Unter dem Wert für Gelb entsteht kein Handlungsbedarf.")
@@ -382,6 +400,7 @@ def main() -> int:
     parser.add_argument("--domain", required=True)
     parser.add_argument("--date-label", required=True)
     parser.add_argument("--output-dir", required=True, type=Path)
+    parser.add_argument("--brand-facts", type=Path, help="brand-facts.json of the analysis: measured values without rating")
     parser.add_argument("--visual-passed", action="store_true")
     args = parser.parse_args()
     package = json.loads(args.package.read_text(encoding="utf-8"))
@@ -409,7 +428,8 @@ def main() -> int:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     stem = f"geo-audit-{args.domain}"
     docx_path, pdf_path = args.output_dir / f"{stem}.docx", args.output_dir / f"{stem}.pdf"
-    document(args.domain, args.date_label, package, shown, policy).save(docx_path)
+    facts = json.loads(args.brand_facts.read_text(encoding="utf-8")) if args.brand_facts else None
+    document(args.domain, args.date_label, package, shown, policy, facts).save(docx_path)
     export_pdf(docx_path, pdf_path)
     if args.visual_passed:
         report = {

@@ -128,6 +128,16 @@ code, tests or references. They belong in the run settings: `factor_notes`
 (`{factor_id: [limitation]}`), `package_notes`, `confusable_name_patterns` and
 `sentiment_benchmark`.
 
+### SISTRIX model scope and brand facts
+
+Measure all SISTRIX models (`sistrix.models: all_available`). Restrict the
+models only when the user says so in chat; a config that restricts them is
+raised before preflight and needs an explicit answer.
+
+For the report section on the brand in AI answers, save the `ai_check` reads
+listed in `scripts/analysis/brand_facts.py` (one day, with request parameters)
+and run it; write `brand-facts.json` next to the analysis package.
+
 ## Implemented preflight commands
 
 1. Run `scripts/init_run.py --config <audit.yaml> --run-root <geo/work>`.

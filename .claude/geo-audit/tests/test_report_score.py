@@ -94,6 +94,13 @@ class RenderRowTests(unittest.TestCase):
         self.assertEqual(red[0]["recommendation"], texts["T02"]["action"])
 
 
+class FactSectionTests(unittest.TestCase):
+    def test_a_fact_table_without_evidence_column_is_rejected(self) -> None:
+        facts = {"title": "t", "intro": "i", "tables": [{"title": "x", "note": "n", "columns": ["Evidenz", "a"], "widths": [1, 1], "rows": [["e", "1"]]}]}
+        with self.assertRaises(ValueError):
+            render.fact_section(render.Document(), facts)
+
+
 class ProblemTextTests(unittest.TestCase):
     def test_every_factor_is_either_excluded_or_says_what_is_wrong(self) -> None:
         problems = yaml.safe_load((REPO_ROOT / ".claude" / "geo-audit" / "contracts" / "factor-problems-de.yaml").read_text(encoding="utf-8"))
