@@ -110,6 +110,7 @@ Also ask for `clients/evidence_registry.md` (the evidence counter; otherwise num
 
 - Priority labels in client-facing reports are German, three levels only: **Kritisch** (red) / **Hoch** (orange) / **Mittel** (yellow). There is no "Niedrig". Analytical tables may keep stable English codes.
 - Every client-facing report table has an **Evidenz** column as its last column. DuckDB tables and machine-readable exports are exempt.
+- Every diagnosis in a report has a **Quellen** column directly before Evidenz: a clickable link to an authoritative page (search engine documentation, standards body, official government style guide) that explicitly names that state as a problem or requires the opposite, with a verbatim quote checked on the page. A finding without such a source is left out of the report and named to the user. Vendor opinions are added only on request, labelled "(Branchenmeinung)", never as the only source. Reading these documentation pages is allowed; they are not website data.
 - URL cluster names in tables use patterns, not individual URLs (`index.php?page=`, not `index.php?page=18`).
 - Percentages must match numerator/denominator exactly; state the baseline above every table. Parameter URLs and no-parameter URLs are disjoint sets — never express one as a share of the other's baseline.
 - Do not output a precise numeric score when the data basis is too weak.
@@ -129,4 +130,4 @@ These rules apply to every generated `.docx` report.
 
 ### Exception: GEO audit report
 
-`seo-geo-report-generator` follows `.claude/geo-audit/contracts/report-contract.yaml` where it differs from the Reporting Rules above: priorities P0–P3 and factor statuses including ND and NA, its own DOCX and PDF rendering, and a full table of all 129 factors even where data is missing. All other reporting rules still apply.
+`seo-geo-report-generator` follows `.claude/geo-audit/contracts/report-contract.yaml` where it differs from the Reporting Rules above: priorities P0–P3 and factor statuses including ND and NA, its own DOCX and PDF rendering. The document lists only red and yellow factors the client can act on that have a source in `.claude/geo-audit/contracts/factor-sources.yaml`, each with what is wrong, that source (column Quellen) and the origin of the threshold; the report package keeps all 129 factors. All other reporting rules still apply.

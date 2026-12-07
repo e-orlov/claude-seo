@@ -9,7 +9,7 @@ user-invocable: true
 argument-hint: "[topic]"
 license: MIT
 metadata:
-  version: "4.3.0"
+  version: "4.4.0"
   category: seo-reporting
 ---
 
@@ -69,6 +69,8 @@ The mockup is shown in the chat and lists:
 4. The percentage base and the resulting priority colors (see "Priority and color rule")
 5. The URL set the report covers: counts per file type and status or issue type,
    reconciled against the totals of the source data, with every exclusion and its reason
+6. For every diagnosis: the page and the quoted sentence that will stand in "Quellen" (see
+   "Sources rule"), and the findings left out because no such page exists
 
 Evidence registration and the report script start only after the approval. If the
 structure or the URL set changes afterwards, show the changed mockup again.
@@ -204,16 +206,17 @@ All supported block types. Use only these — the renderer raises an error on un
 
 **Table:**
 ```python
+# SRC_A, SRC_B, SRC_C: lists of {"title", "url", "quote"}, see "Sources rule"
 {
     "type":    "table",
-    "columns": ["Col A", "Col B", "Col C", "Evidenz"],
-    "widths":  [6.0, 8.0, 7.6, 4.5],
+    "columns": ["Col A", "Col B", "Col C", "Quellen", "Evidenz"],
+    "widths":  [4.5, 5.0, 6.1, 6.0, 4.5],
     "rows": [
-        {"bg": "LRED",   "cells": ["val1", "val2", "val3", "E-101 | file.csv | field"]},
-        {"bg": "LORANGE", "cells": ["val4", "val5", "val6", "E-102 | file.csv | field"]},
-        {"bg": "LYELL",  "cells": ["val7", "val8", "val9", "E-103 | file.csv | field"]},
+        {"bg": "LRED",   "cells": ["val1", "val2", "val3", SRC_A, "E-101 | file.csv | field"]},
+        {"bg": "LORANGE", "cells": ["val4", "val5", "val6", SRC_B, "E-102 | file.csv | field"]},
+        {"bg": "LYELL",  "cells": ["val7", "val8", "val9", SRC_C, "E-103 | file.csv | field"]},
     ],
-    "summary": {"bg": "NAVY", "cells": ["Gesamt", "...", "...", "E-101, E-102, E-103 | file.csv"]},
+    "summary": {"bg": "NAVY", "cells": ["Gesamt", "...", "...", "", "E-101, E-102, E-103 | file.csv"]},
 }
 ```
 
@@ -294,13 +297,35 @@ column structure, see below.)
 
 - The row granularity (e.g. one row per file type, per cluster or per issue) is agreed in
   the report mockup.
-- "Handlungsempfehlung" is the second-to-last column, immediately before "Evidenz".
+- "Handlungsempfehlung" stands before "Quellen" and "Evidenz".
 - Give it enough width for readable text; the table total stays ≈ 26.1 cm.
 
 Column order:
 ```
-[content columns...] | Handlungsempfehlung | Evidenz
+[content columns...] | Handlungsempfehlung | Quellen | Evidenz
 ```
+
+### Sources rule ("Quellen" column)
+
+Every diagnosis links to an authoritative page that explicitly names the state as a problem
+or requires the opposite state. Evidenz proves that the state exists on this site; Quellen
+shows who says that it is bad.
+
+- A diagnosis row is every row with a priority colour (`LRED`, `LORANGE`, `LYELL`). Its table
+  has the column **"Quellen"** directly before "Evidenz"; the renderer fails without it.
+- The cell is a list: `[{"title": "...", "url": "https://...", "quote": "..."}]`. The renderer
+  writes a clickable link and the quote.
+- Authoritative: documentation of the search engine or platform (Google, Bing), standards bodies
+  (W3C), official government style guides. Agency blogs, tool vendors and correlation studies
+  do not count on their own. Research papers may be added; a vendor opinion only when the user
+  asks for it, with "(Branchenmeinung)" in the title and next to an authoritative source.
+- Open the page and copy the quote verbatim. A page that only describes the topic does not count.
+  Never quote from memory or from a search result snippet. Reading these documentation pages is
+  not a website data source and is allowed.
+- No such page: the finding does not go into the report. Name it to the user in the chat.
+- A source covers the state, not the priority limits of this skill; do not present them as its.
+- For GEO factors the checked entries are in `.claude/geo-audit/contracts/factor-sources.yaml`;
+  reuse an entry when the diagnosis is the same.
 
 ### Evidence rule
 
@@ -406,6 +431,7 @@ Evidenz: 4.0–6.0 cm   (always last column)
 - [ ] Script saved to `clients/<domain>/<date_slug>/work/` — not to project root
 - [ ] All SECTIONS values derived from current audit data and confirmed with user
 - [ ] Every table has an "Evidenz" column as last column
+- [ ] Every diagnosis row has "Quellen" before "Evidenz"; each quote was checked on its page
 - [ ] Every evidence cell: `"E-NNN | <file> | <field>"` (Issue ID stays in the registry)
 - [ ] No E-NNN recycled for a different observation — each ID used only for the
       observation described in its registry entry
@@ -456,7 +482,7 @@ These scripts contain the authoritative structured data behind every report:
   (scripts written before skill version 4.2.0 use `LYELL` for Hoch — check the script's
   priority cells before mapping)
 - `cells` values → issue text, affected URL count, recommendation
-- Last `cells` element (Evidenz column) → source evidence
+- Last `cells` element (Evidenz column) → source evidence; the element before it → Quellen
 
 ### Extraction procedure
 
@@ -526,8 +552,8 @@ Use `"level": 1` for all four sections.
 ```python
 {
     "type": "table",
-    "columns": ["Thema", "Issue", "Betroffene URLs", "Warum hohe Priorität", "Handlungsempfehlung", "Evidenz"],
-    "widths":  [3.0, 6.5, 3.0, 5.5, 5.5, 2.6],
+    "columns": ["Thema", "Issue", "Betroffene URLs", "Warum hohe Priorität", "Handlungsempfehlung", "Quellen", "Evidenz"],
+    "widths":  [2.4, 4.5, 2.4, 4.2, 4.8, 5.4, 2.4],
     ...
 }
 ```

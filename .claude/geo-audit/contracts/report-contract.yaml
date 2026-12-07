@@ -84,6 +84,15 @@ full_report:
     forbidden_invention: true
     green_nd_na_may_be_null: true
 
+# The report package keeps every factor (full_report). The DOCX and PDF show less:
+document:
+  inclusion_rule: red_and_yellow_factors_the_client_can_act_on
+  excluded_states: [green, ND, NA]
+  excluded_factors: not_in_report of factor-problems-de.yaml
+  parts: [Zusammenfassung, Lesehilfe, Datengrundlage, Schwellenwerte, Rote Faktoren, Gelbe Faktoren]
+  every_factor_states: [what_is_wrong, why_important, threshold_origin, recommendation, sources, evidence]
+  sources_column: Quellen, directly before Evidenz; clickable link and verbatim quote from factor-sources.yaml
+  factor_without_source: left out of the document and named by render.py (without_source); it stays in the report package
 wording:
   default_language: de
   observed_fact_before_inference: true

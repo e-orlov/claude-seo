@@ -44,6 +44,13 @@ class ReviewerRecommendationTests(unittest.TestCase):
             self.run_with([ITEM], {})
 
 
+class AffectedUnitTests(unittest.TestCase):
+    def test_a_numerator_of_good_units_is_turned_around(self) -> None:
+        item = {"numerator": 25, "denominator": 100, "observed_value": {"metrics": {"target_coverage_rate": 0.25}}}
+        self.assertEqual(build_package.affected_units(item), 75)
+        self.assertEqual(build_package.affected_units({**item, "observed_value": {"metrics": {"target_coverage_rate": 0.75}}}), 25)
+
+
 class GermanTextTests(unittest.TestCase):
     def test_every_catalog_factor_has_name_reason_and_action(self) -> None:
         contracts = REPO_ROOT / ".claude" / "geo-audit" / "contracts"

@@ -27,6 +27,7 @@ from validate_analysis_package import validate_package  # noqa: E402
 
 TEXTS = GEO / "contracts" / "factor-texts-de.yaml"  # German name, reason and action per factor, valid for every client
 LOW_EFFORT = {"C23"}
+SUCCESS_METRICS = ("target_coverage_rate", "record_coverage_rate", "nonempty_text_rate", "prominent_answer_rate", "relevant_source_share")
 
 
 def load_rows(path: Path) -> list[dict]:
@@ -38,6 +39,14 @@ def metric_value(row: dict):
         if row[key] is not None:
             return row[key]
     return None
+
+
+def affected_units(item: dict) -> float:
+    """The evidence numerator counts the good units when it equals a share-of-success metric."""
+    metrics = item["observed_value"].get("metrics", {})
+    share = item["numerator"] / item["denominator"]
+    counts_good = any(abs(metrics[name] - share) < 1e-9 for name in SUCCESS_METRICS if name in metrics)
+    return item["denominator"] - item["numerator"] if counts_good else item["numerator"]
 
 
 def reviewer_recommendations(run_dir: Path, entries: dict, by_factor: dict, rec_of: dict) -> dict:
@@ -89,7 +98,7 @@ def build(run_dir: Path, results: Path, clustering: dict) -> dict:
             continue
         factor = item["factor_id"]
         text = texts[factor]
-        counted = (f"bei {item['numerator']:g} von {item['denominator']:g} geprüften Einheiten besteht eine Schwäche"
+        counted = (f"bei {affected_units(item):g} von {item['denominator']:g} geprüften Einheiten besteht eine Schwäche"
                    if item["denominator"] else "es wurden Schwächen festgestellt")
         findings.append({
             "finding_id": f"F-{factor}-001", "factor_id": factor, "evidence_ids": [item["evidence_id"]],
@@ -130,11 +139,11 @@ def build(run_dir: Path, results: Path, clustering: dict) -> dict:
     settings_path = run_dir / "analysis" / "settings.json"
     notes = json.loads(settings_path.read_text(encoding="utf-8")).get("package_notes", []) if settings_path.exists() else []
     limitations = [
-        *([f"Used beyond their freshness limit with the user's approval, confidence capped at medium: {', '.join(stale)}."] if stale else []),
+        *([f"Über ihre Aktualitätsgrenze hinaus verwendet, mit Zustimmung und höchstens mittlerer Konfidenz: {', '.join(stale)}."] if stale else []),
         *notes,
-        f"Factors not determined for lack of a data basis: {', '.join(not_determined) or 'none'}.",
-        "Block C judgments describe the pages a reviewer read; they are not a statement about the whole site.",
-        "Findings state measured results only; they carry no priority or score, and no causal or business effect is claimed.",
+        f"Mangels Datenbasis nicht bestimmbare Faktoren: {', '.join(not_determined) or 'keine'}.",
+        "Inhaltliche Bewertungen beschreiben die gelesenen Seiten; sie sind keine Aussage über die gesamte Website.",
+        "Befunde nennen Messergebnisse; ein ursächlicher oder wirtschaftlicher Effekt wird nicht behauptet.",
     ]
     package = {
         "package_type": "geo_analysis_package", "schema_version": 1, "run_id": run_id, "run_state": "ANALYSIS_COMPLETE_WITH_GAPS",

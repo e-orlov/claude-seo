@@ -1,0 +1,303 @@
+# Per factor: authoritative pages that name the diagnosed state as a problem or require the opposite state.
+# `quote` is copied verbatim from the page (checked in the browser on `checked_on`). A factor without an entry is not
+# shown in the report document. Check the quote on the page before adding or changing an entry; a page that only
+# describes the topic or the data does not count. Thresholds are not covered by these sources.
+# Research papers and, where the user asked for them, vendor opinions may be added. A vendor opinion carries
+# "(Branchenmeinung)" in its title and is never the only source of a factor.
+checked_on: 2026-12-07
+factors:
+  T02:
+  - title: 'Google: Search technical requirements'
+    url: https://developers.google.com/search/docs/essentials/technical
+    quote: Client and server error pages aren't indexed.
+  T03:
+  - title: 'Google: JavaScript SEO basics'
+    url: https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics
+    quote: If it marks the URL as disallowed, then Googlebot skips making an HTTP request to this URL and skips the URL.
+  T05:
+  - title: 'Google: Block indexing with noindex'
+    url: https://developers.google.com/search/docs/crawling-indexing/block-indexing
+    quote: Google will drop that page entirely from Google Search results
+  - title: Bing Webmaster Guidelines
+    url: https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a
+    quote: NOSNIPPET prevent Bing from displaying captions and may limit Copilot citation quality.
+  - title: 'Google: Canonical URL methods'
+    url: https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls
+    quote: We don't recommend using noindex to prevent selection of a canonical page within a single site, because it will completely block the page from Search.
+  T06:
+  - title: 'Google: Block indexing with noindex'
+    url: https://developers.google.com/search/docs/crawling-indexing/block-indexing
+    quote: Google will drop that page entirely from Google Search results
+  - title: 'Google: Guide to optimizing for generative AI features'
+    url: https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
+    quote: a page must be indexed and eligible to be shown in Google Search with a snippet
+  T08:
+  - title: 'Google: Build and submit a sitemap'
+    url: https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap
+    quote: Include the URLs in your sitemap that you want to see in Google's search results.
+  T09:
+  - title: 'Google: Canonical URL methods'
+    url: https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls
+    quote: To specify which URL that you want people to see in search results
+  - title: 'Google: Canonical URL methods'
+    url: https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls
+    quote: if you don't specify a canonical URL, Google will identify which version of the URL is objectively the best version to show to users in Search.
+  T10:
+  - title: 'Google: Guide to optimizing for generative AI features'
+    url: https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
+    quote: a page must be indexed and eligible to be shown in Google Search with a snippet
+  - title: 'Google Search Console Help: Page indexing report'
+    url: https://support.google.com/webmasters/answer/7440203?hl=en
+    quote: This page is marked as canonical for a set of pages, but Google thinks another URL makes a better canonical.
+  T11:
+  - title: 'Google: Crawl budget management'
+    url: https://developers.google.com/search/docs/crawling-indexing/large-site-managing-crawl-budget
+    quote: Avoid long redirect chains, which have a negative effect on crawling.
+  - title: 'Google: Redirects and Google Search'
+    url: https://developers.google.com/search/docs/crawling-indexing/301-redirects
+    quote: Googlebot follows the redirect, but the indexing pipeline doesn't use the redirect as a signal that the redirect target should be canonical.
+  - title: 'Google: Canonical URL methods'
+    url: https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls
+    quote: When linking within your site, link to the canonical URL rather than a duplicate URL.
+  T12:
+  - title: 'Google: E-commerce site structure'
+    url: https://developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure
+    quote: Google can use information such as the number of links it needs to follow to reach a page and the number of links to a page to infer the relative importance of a page
+  T13:
+  - title: 'Google: E-commerce site structure'
+    url: https://developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure
+    quote: As a general rule, the more links a page has to it within a site, the higher the relative importance of the page to other pages on your site.
+  T14:
+  - title: 'Google: SEO link best practices'
+    url: https://developers.google.com/search/docs/crawling-indexing/links-crawlable
+    quote: Every page you care about should have a link from at least one other page on your site.
+  - title: Bing Webmaster Guidelines
+    url: https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a
+    quote: Ensure each important URL is reachable through crawlable internal links.
+  T15:
+  - title: 'Google: JavaScript SEO basics'
+    url: https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics
+    quote: If the content isn't visible in the rendered HTML, Google won't be able to index it.
+  - title: Bing Webmaster Guidelines
+    url: https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a
+    quote: Logical <H1> – <H6> heading hierarchy
+  T16:
+  - title: Bing Webmaster Guidelines
+    url: https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a
+    quote: Hiding critical content behind client-side rendering
+  - title: 'Google: JavaScript SEO basics'
+    url: https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics
+    quote: not all bots can run JavaScript
+  T17:
+  - title: 'Google: JavaScript SEO basics'
+    url: https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics
+    quote: not all bots can run JavaScript
+  T19:
+  - title: 'Google: Localized versions of your pages'
+    url: https://developers.google.com/search/docs/specialty/international/localized-versions
+    quote: If page X links to page Y, page Y must link back to page X.
+  - title: 'Google: Canonical URL methods'
+    url: https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls
+    quote: If you're using hreflang elements, make sure to specify a canonical page in the same language, or the best possible substitute language if a canonical page doesn't exist for the same language.
+  T20:
+  - title: 'Google: Mobile-first indexing'
+    url: https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing
+    quote: Make sure that your mobile site contains the same content as your desktop site.
+  T21:
+  - title: 'Chrome: Lighthouse performance scoring'
+    url: https://developer.chrome.com/docs/lighthouse/performance/performance-scoring?hl=en
+    quote: To provide a good user experience, sites should strive to have a good score (90-100).
+  T22:
+  - title: 'Google: Crawl budget management'
+    url: https://developers.google.com/search/docs/crawling-indexing/large-site-managing-crawl-budget
+    quote: Eliminate duplicate content to focus crawling on unique content rather than unique URLs.
+  T23:
+  - title: 'Google: Title links'
+    url: https://developers.google.com/search/docs/appearance/title-link
+    quote: Avoid repeated or boilerplate text in <title> elements.
+  - title: 'Google: Meta descriptions'
+    url: https://developers.google.com/search/docs/appearance/snippet
+    quote: Identical or similar descriptions on every page of a site aren't helpful when individual pages appear in search results.
+  - title: Bing Webmaster Guidelines
+    url: https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a
+    quote: Avoid serving the same content across multiple URLs.
+  T24:
+  - title: 'Google: URL structure best practices'
+    url: https://developers.google.com/search/docs/crawling-indexing/url-structure
+    quote: Overly complex URLs, especially those containing multiple parameters, can cause problems for crawlers
+  T25:
+  - title: 'Chrome: Lighthouse accessibility scoring'
+    url: https://developer.chrome.com/docs/lighthouse/accessibility/scoring?hl=en
+    quote: if some buttons on a page have accessible names, but others don't, the page gets a 0
+  B17:
+  - title: 'Google: Attribution and factuality in AI features'
+    url: https://developers.google.com/search/docs/fundamentals/gen-ai-attribution-factuality
+    quote: If the issue is about a page that you own (for example, incorrect or ambiguous wording), update that page.
+  C01:
+  - title: 'Google: Creating helpful, people-first content'
+    url: https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+    quote: Does your content leave readers feeling like they need to search again to get better information from other sources?
+  C02:
+  - title: Bing Webmaster Guidelines
+    url: https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a
+    quote: Avoid long introductions before addressing the main topic.
+  - title: 'GOV.UK: Create a clear structure'
+    url: https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-structure/
+    quote: Put the most important information first.
+  C03:
+  - title: 'GOV.UK: Create a clear structure'
+    url: https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-structure/
+    quote: descriptive – avoid generic headings like 'Introduction'
+  C04:
+  - title: Bing Webmaster Guidelines
+    url: https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a
+    quote: Missing, duplicate, or overly short title tags and meta descriptions may reduce indexing reliability, ranking, and eligibility for grounding results and citations.
+  C05:
+  - title: 'Google: Creating helpful, people-first content'
+    url: https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+    quote: Does the content provide a substantial, complete, or comprehensive description of the topic?
+  - title: 'Google: Creating helpful, people-first content'
+    url: https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+    quote: will someone leave feeling they've learned enough about a topic to help achieve their goal?
+  C06:
+  - title: 'W3C: Understanding unusual words'
+    url: https://www.w3.org/WAI/WCAG22/Understanding/unusual-words.html
+    quote: Provide definitions for technical jargon and unusual terms.
+  - title: 'GOV.UK: Use clear language'
+    url: https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-language/
+    quote: explain what they mean the first time you use them
+  C07:
+  - title: 'Google: Creating helpful, people-first content'
+    url: https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+    quote: Does the content present information in a way that makes you want to trust it, such as clear sourcing, evidence of the expertise involved
+  - title: Bing Webmaster Guidelines
+    url: https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a
+    quote: Facts and definitions are explicit
+  - title: 'Google: Publication dates'
+    url: https://developers.google.com/search/docs/appearance/publication-dates
+    quote: Add a user-visible date to the page and feature it prominently.
+  C11:
+  - title: Bing Webmaster Guidelines
+    url: https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a
+    quote: Use clear and consistent naming for people, organizations, products, and locations.
+  C17:
+  - title: 'Google: Creating helpful, people-first content'
+    url: https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+    quote: We strongly encourage adding accurate authorship information, such as bylines to content
+  C18:
+  - title: 'Google: Creating helpful, people-first content'
+    url: https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+    quote: Is this content written or reviewed by an expert or enthusiast who demonstrably knows the topic well?
+  C19:
+  - title: Bing Webmaster Guidelines
+    url: https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a
+    quote: Remove or revise outdated information to prevent incorrect information from surfacing.
+  - title: 'Google: Publication dates'
+    url: https://developers.google.com/search/docs/appearance/publication-dates
+    quote: Add a user-visible date to the page and feature it prominently.
+  C20:
+  - title: 'Google: Creating helpful, people-first content'
+    url: https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+    quote: Does the content present information in a way that makes you want to trust it, such as clear sourcing, evidence of the expertise involved
+  C21:
+  - title: 'Google: Guide to optimizing for generative AI features'
+    url: https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
+    quote: Don't just recycle what others on the internet have already said
+  C23:
+  - title: "Bing Search Blog: Evolving role of the index"
+    url: https://blogs.bing.com/search/2026/5/Evolving-role-of-the-index-From-ranking-pages-to-supporting-answers/
+    quote: "And when two indexed sources contradict each other, a grounding index cannot simply surface one above the other and move on."
+  - title: "Bing Search Blog: Evolving role of the index"
+    url: https://blogs.bing.com/search/2026/5/Evolving-role-of-the-index-From-ranking-pages-to-supporting-answers/
+    quote: "Abstention is a valid outcome when support is missing, stale, or conflicting"
+  - title: "Cattan et al.: DRAGged into Conflicts (Forschung, arXiv)"
+    url: https://arxiv.org/abs/2506.08500
+    quote: "LLMs often struggle to appropriately resolve conflicts between sources"
+  - title: "Yext (Branchenmeinung): Old content in AI search"
+    url: https://www.yext.com/blog/your-old-content-is-working-against-you-in-ai-search
+    quote: "when those sources disagree, it either skips the brand in its answers or gets important facts wrong."
+  C26:
+  - title: 'GOV.UK: Use clear language'
+    url: https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-language/
+    quote: Try to split up sentences that are over 25 words long.
+  C27:
+  - title: 'W3C: Images tutorial'
+    url: https://www.w3.org/WAI/tutorials/images/
+    quote: Images must have text alternatives that describe the information or function represented by them.
+  C28:
+  - title: Bing Webmaster Guidelines
+    url: https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a
+    quote: Thin, ad heavy, or affiliate-only URLs may lose ranking eligibility and grounding visibility.
+  - title: Bing Webmaster Guidelines
+    url: https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a
+    quote: Avoid serving the same content across multiple URLs.
+  C29:
+  - title: Bing Webmaster Guidelines
+    url: https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a
+    quote: Remove or revise outdated information to prevent incorrect information from surfacing.
+  - title: 'Google: Guide to optimizing for generative AI features'
+    url: https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
+    quote: update them when information changes
+  S02:
+  - title: 'Google: General structured data guidelines'
+    url: https://developers.google.com/search/docs/appearance/structured-data/sd-policies
+    quote: Items that are missing required properties are not eligible for rich results.
+  S03:
+  - title: 'Google: General structured data guidelines'
+    url: https://developers.google.com/search/docs/appearance/structured-data/sd-policies
+    quote: Your structured data must be a true representation of the page content.
+  S04:
+  - title: 'Google: Organization structured data'
+    url: https://developers.google.com/search/docs/appearance/structured-data/organization
+    quote: There are no required properties; instead, we recommend adding as many properties that are relevant to your organization.
+  S05:
+  - title: 'Google: Site names'
+    url: https://developers.google.com/search/docs/appearance/site-names
+    quote: Add the required properties to the home page of your website
+  S06:
+  - title: 'Google: Article structured data'
+    url: https://developers.google.com/search/docs/appearance/structured-data/article
+    quote: include as many recommended properties that apply to your web page
+  S07:
+  - title: 'Google: Product structured data'
+    url: https://developers.google.com/search/docs/appearance/structured-data/product
+    quote: it is recommended to provide as much rich product information as available
+  S09:
+  - title: 'Google: LocalBusiness structured data'
+    url: https://developers.google.com/search/docs/appearance/structured-data/local-business
+    quote: You must include the required properties for your content to be eligible for display as a rich result.
+  S10:
+  - title: 'Google: Article structured data'
+    url: https://developers.google.com/search/docs/appearance/structured-data/article
+    quote: Make sure that all the authors that are presented as authors on the web page are also included in markup.
+  S11:
+  - title: 'Google: Breadcrumb structured data'
+    url: https://developers.google.com/search/docs/appearance/structured-data/breadcrumb
+    quote: You must include the required properties for your content to be eligible for display with breadcrumbs.
+  S12:
+  - title: 'Google: General structured data guidelines'
+    url: https://developers.google.com/search/docs/appearance/structured-data/sd-policies
+    quote: Don't mark up content that is not visible to readers of the page.
+  S13:
+  - title: 'Google: Review snippet structured data'
+    url: https://developers.google.com/search/docs/appearance/structured-data/review-snippet
+    quote: Don't include fake or undisclosed incentivized reviews on your page or in your structured data markup.
+  S17:
+  - title: 'Google: Video structured data'
+    url: https://developers.google.com/search/docs/appearance/structured-data/video
+    quote: If you don't include the required properties, Google may not be able to extract any information about the video.
+  S19:
+  - title: 'Google: General structured data guidelines'
+    url: https://developers.google.com/search/docs/appearance/structured-data/sd-policies
+    quote: Don't mark up content that is not visible to readers of the page.
+  O04:
+  - title: 'Google: Qualify outbound links'
+    url: https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links
+    quote: Mark links that are advertisements or paid placements (commonly called paid links) with the sponsored value.
+  O06:
+  - title: 'Google Search Central Blog: Do 404s hurt my site?'
+    url: https://developers.google.com/search/blog/2011/05/do-404s-hurt-my-site
+    quote: Instead of returning a 404, you could 301 redirect the misspelled URL to the correct URL and capture the intended traffic from that link.
+  - title: 'Google Search Console Help: Page indexing report'
+    url: https://support.google.com/webmasters/answer/7440203?hl=en
+    quote: If your page has moved, use a 301 redirect to the new location.

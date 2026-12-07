@@ -47,6 +47,10 @@ SECTIONS block types
     Column count must match across columns, widths, every row's cells, and summary.
     bg values: "LRED" | "LORANGE" | "LYELL" | "LGREEN" | "LGREY" | "MGREY" | "WHITE" | "NAVY" | any hex string
     All cell values must be pre-formatted strings. The renderer does no calculations.
+    Exception: in the "Quellen" column a cell is a list of {"title", "url", "quote"}.
+
+    A row with a priority colour (LRED, LORANGE, LYELL) is a diagnosis. Its table needs the column
+    "Quellen" directly before "Evidenz", and the row needs at least one source there, or rendering fails.
     pct(), date formatting, number formatting — all done by Claude before writing SECTIONS.
 
 ---
@@ -76,7 +80,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx_helpers import (
     setup_document,
     h, bt, note,
-    hdr, cp, set_bg, scw,
+    hdr, cp, cp_sources, check_sources, set_bg, scw,
     NAVY, LGREY, WHITE, BLACK,
     LYELL, LGREEN, LRED, LORANGE, MGREY,
 )
@@ -111,6 +115,25 @@ def _resolve_bg(value: str) -> str:
         f"report_renderer: unknown bg value '{value}'. "
         f"Use one of {list(_BG_MAP)} or a 6-char hex string."
     )
+
+
+SOURCES_COLUMN = "Quellen"
+_PRIORITY_BG = {LRED, LORANGE, LYELL}
+
+
+def check_table_sources(columns: list, rows: list) -> None:
+    """Every diagnosis row carries its sources in the column before Evidenz."""
+    diagnoses = [row for row in rows if _resolve_bg(row.get("bg", "WHITE")) in _PRIORITY_BG]
+    if SOURCES_COLUMN not in columns:
+        if diagnoses:
+            raise ValueError(f"report_renderer: a table with priority rows needs the column '{SOURCES_COLUMN}'. columns={columns}")
+        return
+    index = columns.index(SOURCES_COLUMN)
+    if columns[index + 1:] != ["Evidenz"]:
+        raise ValueError(f"report_renderer: '{SOURCES_COLUMN}' belongs directly before the last column 'Evidenz'. columns={columns}")
+    for row in rows:
+        if row in diagnoses or isinstance(row["cells"][index], list):
+            check_sources(row["cells"][index])
 
 
 # ── Table renderer ────────────────────────────────────────────────────────────
@@ -151,6 +174,8 @@ def _render_table(doc, block: dict, cfg: dict) -> None:
             f"but table has {n_cols} columns."
         )
 
+    check_table_sources(columns, rows)
+
     # Build table
     tbl = doc.add_table(rows=1, cols=n_cols)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -161,8 +186,11 @@ def _render_table(doc, block: dict, cfg: dict) -> None:
         bg  = _resolve_bg(row.get("bg", "WHITE"))
         tr  = tbl.add_row()
         for i, cell_value in enumerate(row["cells"]):
-            cp(tr.cells[i], cell_value, bold=bg == NAVY, fs=block.get("font_size", 9),
-               col=WHITE if bg == NAVY else BLACK)
+            if columns[i] == SOURCES_COLUMN and isinstance(cell_value, list):
+                cp_sources(tr.cells[i], cell_value, fs=block.get("font_size", 9) - 1)
+            else:
+                cp(tr.cells[i], cell_value, bold=bg == NAVY, fs=block.get("font_size", 9),
+                   col=WHITE if bg == NAVY else BLACK)
             set_bg(tr.cells[i], bg)
 
     # Optional summary row (NAVY background, white text)

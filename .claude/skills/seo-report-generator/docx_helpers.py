@@ -13,6 +13,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
+from docx.opc.constants import RELATIONSHIP_TYPE
 
 
 # ── Color palette ─────────────────────────────────────────────────────────────
@@ -123,6 +124,55 @@ def cp(cell, text, bold=False, fs=9, align="left", col=None) -> None:
     r.bold = bold
     r.font.size = Pt(fs)
     r.font.color.rgb = hex_rgb(col)
+
+
+def add_link(paragraph, title: str, url: str, fs: float) -> None:
+    """Append a clickable external link to a paragraph."""
+    link = OxmlElement("w:hyperlink")
+    link.set(qn("r:id"), paragraph.part.relate_to(url, RELATIONSHIP_TYPE.HYPERLINK, is_external=True))
+    run = OxmlElement("w:r")
+    properties = OxmlElement("w:rPr")
+    for tag, value in (("w:color", "1155CC"), ("w:sz", str(int(fs * 2))), ("w:u", "single")):
+        element = OxmlElement(tag)
+        element.set(qn("w:val"), value)
+        properties.append(element)
+    text = OxmlElement("w:t")
+    text.text = title
+    run.append(properties)
+    run.append(text)
+    link.append(run)
+    paragraph._p.append(link)
+
+
+def check_sources(sources) -> None:
+    """A source is {"title", "url", "quote"}: a web page and the sentence on it that names the problem."""
+    if not isinstance(sources, list) or not sources:
+        raise ValueError("sources: a diagnosis needs at least one source")
+    for source in sources:
+        if not all(str(source.get(key, "")).strip() for key in ("title", "url", "quote")):
+            raise ValueError(f"sources: title, url and quote are required: {source}")
+        if not source["url"].startswith("https://"):
+            raise ValueError(f"sources: not an https link: {source['url']}")
+
+
+def cp_sources(cell, sources: list, fs: float = 8) -> None:
+    """Write the sources of a diagnosis into a cell: one link per page, the verbatim quote below it."""
+    check_sources(sources)
+    cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+    paragraph = cell.paragraphs[0]
+    paragraph.clear()
+    for i, source in enumerate(sources):
+        if i:
+            paragraph = cell.add_paragraph()
+        paragraph.paragraph_format.space_before = Pt(1)
+        paragraph.paragraph_format.space_after = Pt(0)
+        add_link(paragraph, source["title"], source["url"], fs)
+        quote = cell.add_paragraph()
+        quote.paragraph_format.space_after = Pt(2)
+        run = quote.add_run(f"“{source['quote']}”")
+        run.italic = True
+        run.font.size = Pt(fs - 0.5)
+        run.font.color.rgb = hex_rgb(MGREY)
 
 
 def scw(table, wds: list) -> None:

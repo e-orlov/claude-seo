@@ -45,13 +45,20 @@ German factor names (column `Formulierung`), reasons and actions come from
 `.claude/geo-audit/contracts/factor-texts-de.yaml`; the catalog labels are not
 client-facing.
 
+The column `Quellen` comes only from `.claude/geo-audit/contracts/factor-sources.yaml`:
+authoritative pages with a verbatim quote that name the diagnosed state as a
+problem or require the opposite. A red or yellow factor without an entry is left
+out of the document; `render.py` lists it as `without_source`, and you tell the
+user. Add an entry only after reading the quote on the page itself.
+
 Never read `scoring-matrix.yaml` or `factor-catalog.yaml` as whole files; they
-are too large, and the validator below checks them. While scoring, read factor
-rules in batches of at most four:
-`show_contract.py policy --factor T01 T02 T03 T04` (`policy --list` prints all
-IDs). Score a factor only with its rule in front of you, never from memory. This
-skill's `README.md` is the human-readable rendering of the same policy; do not
-load it.
+are too large, and the validator below checks them. Do not score by hand. Run
+`scripts/score.py <analysis-package.json> --output <run>/output/scored-model.json`;
+it applies the policy with the reference functions of the policy validator and
+documents in its docstring how it derives the inputs the policy does not define.
+To explain a result, print its rule with
+`show_contract.py policy --factor <ID>` (at most four at a time). This skill's
+`README.md` is the human-readable rendering of the same policy; do not load it.
 
 Run `.claude/geo-audit/scripts/validate_contracts.py`. If it is absent or does
 not return PASS, stop. Then run
@@ -83,6 +90,10 @@ default language is German, the outputs are landscape-A4 DOCX and PDF. ND and NA
 are explicit states, not negative findings, and green never means unmeasured.
 
 ## Completion
+
+Run `scripts/render.py <analysis-package.json> <scored-model.json> --domain <domain>
+--date-label <label> --output-dir <run>/output/report` (PDF export needs Microsoft
+Word), look at every page, then run it again with `--visual-passed`.
 
 Write a report package conforming to `report-package.schema.json`, run content
 checks, render DOCX/PDF, render pages for visual inspection and pass visual QA.

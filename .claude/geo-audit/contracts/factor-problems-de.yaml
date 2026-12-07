@@ -1,0 +1,170 @@
+# German wording of what is wrong, valid for every client; client facts never go here. Not part of any fingerprint.
+#
+# not_in_report: factors the client cannot fix on its own (measurement checks, platform observations, third-party links).
+#   They stay in the scored data and are left out of the report document.
+# problems: one sentence per factor; {n} = affected units, {d} = examined units.
+# dimensions: what is missing, per rubric criterion R1 to R4.
+# reasons: reason codes of the analysis; a key ending in * matches a prefix, {x} is the rest of the code.
+language: de
+not_in_report: [B01, B02, B03, B04, B06, B07, B08, B09, B11, B12, B18, B19, B20, B21, B23, B24, B25, B26,
+  M01, M02, M03, M04, M05, M06, M07, M08, M09, M10, M11, M12, M13, M14, M15, M16, M17,
+  O01, O02, O03, O05, O07, O08, O09, O10, O11, O12, O13, O14, O17]
+problems:
+  T01: "{n} URLs aus Sitemap oder Search Console fehlen im Crawl oder liegen außerhalb des Untersuchungsumfangs."
+  T02: "{n} von {d} URLs liefern einen Fehlercode oder keine Antwort."
+  T03: "{n} von {d} Seiten sind für Suchmaschinen-Crawler gesperrt."
+  T04: "{n} von {d} geprüften KI-Agenten werden gesperrt oder erhalten keine gültige Antwort."
+  T05: "{n} von {d} Seiten tragen Robots-Anweisungen, die Indexierung oder Textauszüge verhindern oder sich widersprechen."
+  T06: "{n} von {d} Seiten sind nicht indexierbar."
+  T08: "{n} von {d} indexierbaren Seiten fehlen in der XML-Sitemap."
+  T09: "{n} von {d} Seiten haben kein Canonical auf sich selbst oder ein fehlerhaftes."
+  T10: "{n} von {d} bei Google geprüften URLs sind nicht indexiert oder Google hat eine andere URL als maßgeblich gewählt."
+  T11: "{n} von {d} Weiterleitungen sind fehlerhaft, vorübergehend oder intern verlinkt."
+  T12: "{n} von {d} Seiten liegen zu viele Klicks von der Startseite entfernt."
+  T13: "{n} von {d} indexierbaren Seiten haben zu wenige interne Links."
+  T14: "{n} von {d} Seiten sind nur über Sitemap oder Suchdaten bekannt, nicht über die interne Verlinkung."
+  T15: "{n} von {d} Seiten fehlt im gerenderten HTML die H1 oder ausreichender Haupttext."
+  T16: "Auf {n} von {d} Seiten entsteht ein wesentlicher Teil des Haupttexts erst durch JavaScript."
+  T17: "Auf {n} von {d} Seiten unterscheiden sich Roh-HTML und gerendertes HTML."
+  T18: "Auf {n} von {d} Seiten treten Skript- oder Ressourcenfehler auf."
+  T19: "{n} von {d} Seiten mit hreflang haben fehlerhafte Sprachverweise."
+  T20: "Auf {n} von {d} Seiten weichen mobile und Desktop-Darstellung ab."
+  T21: "{n} von {d} Seiten erreichen im Lighthouse-Labortest keinen guten Leistungswert."
+  T22: "{n} von {d} URLs binden unnötig Crawling."
+  T23: "{n} von {d} indexierbaren Seiten teilen sich Inhalt, Titel, Beschreibung oder H1 mit anderen Seiten."
+  T24: "{n} von {d} Seiten haben ungünstige URLs, langsame Antworten oder zu große Dateien."
+  T25: "{n} von {d} Seiten erreichen bei der Barrierefreiheit im Lighthouse-Labortest keinen guten Wert."
+  B10: "In {n} von {d} KI-Antworten, die die Marke nennen, bleibt unklar, wofür und für wen sie steht."
+  B13: "In {n} von {d} KI-Antworten mit Wettbewerbern ist der Vergleich unvollständig."
+  B14: "In {n} von {d} KI-Antworten wird die Marke nur nachrangig genannt."
+  B15: "{n} von {d} der Marke zugeschriebenen Eigenschaften sind schwach belegt."
+  B16: "In {n} von {d} KI-Antworten mit Alternativen fehlen Auswahlkriterien oder Begründungen."
+  B17: "{n} von {d} KI-Aussagen widersprechen den Angaben der Website."
+  B22: "SISTRIX ordnet der Marke {d} Themen aus KI-Antworten zu, davon {n} als Schwäche."
+  B27: "{n} von {d} wichtigen Seiten wurden in Googles KI-Funktionen nie angezeigt."
+  C01: "{n} von {d} Seiten mit Suchanfragen beantworten diese nur teilweise."
+  C02: "{n} von {d} Seiten geben keine klare direkte Antwort."
+  C03: "{n} von {d} Seiten sind unklar gegliedert."
+  C04: "{n} von {d} indexierbaren Seiten haben fehlende oder doppelte Titel oder Beschreibungen."
+  C05: "{n} von {d} Seiten mit Suchanfragen behandeln ihr Thema unvollständig."
+  C06: "Auf {n} von {d} Seiten werden zentrale Begriffe nicht ausreichend definiert."
+  C07: "Auf {n} von {d} Seiten sind Zahlen, Fristen oder Fakten nicht nachvollziehbar angegeben."
+  C08: "Auf {n} von {d} Seiten mit Vergleichen sind diese unvollständig."
+  C09: "Auf {n} von {d} Seiten mit Abläufen fehlen Angaben zu den Schritten."
+  C10: "Auf {n} von {d} Seiten mit FAQ sind die Fragen oder Antworten unzureichend."
+  C11: "Auf {n} von {d} Seiten ist nicht eindeutig, wer das Unternehmen ist und was es anbietet."
+  C12: "Auf {n} von {d} Angebotsseiten fehlen Angaben zum Angebot oder zur Zielgruppe."
+  C13: "Auf {n} von {d} Seiten bleiben die Unterschiede zu Alternativen unbelegt."
+  C14: "Auf {n} von {d} Seiten fehlen Bedingungen und Einschränkungen zu den Aussagen."
+  C17: "{n} von {d} redaktionellen Seiten nennen weder Autor noch Redaktion."
+  C18: "Auf {n} von {d} Seiten ist die Fachkompetenz der Autoren nicht erkennbar."
+  C19: "{n} von {d} zeitabhängigen Seiten nennen überholte Fristen, Termine oder Pläne."
+  C20: "Auf {n} von {d} Seiten stehen wesentliche Behauptungen ohne Beleg."
+  C21: "{n} von {d} Seiten bieten wenig eigene Daten, Erfahrungen oder Beispiele."
+  C22: "Die Angaben zu Verantwortung und Kontakt auf Website-Ebene sind unvollständig."
+  C23: "Bei {n} von {d} geprüften Angaben nennen verschiedene Seiten unterschiedliche Werte."
+  C24: "Der verbindliche Faktenstand zur Marke ist unvollständig."
+  C25: "{n} von {d} Seiten sind nicht ausreichend auf den Zielmarkt angepasst."
+  C26: "{n} von {d} Seiten sind schwer lesbar."
+  C27: "Auf {n} von {d} Seiten mit Bildern fehlen Alternativtexte."
+  C28: "{n} von {d} indexierbaren Seiten sind sehr kurz oder nahezu doppelt."
+  C29: "{n} von {d} zeitabhängigen Seiten, die in der Suche angezeigt werden, sind überholt."
+  S01: "{n} von {d} Seiten, für deren Seitentyp strukturierte Daten vorgesehen sind, haben keine passende Auszeichnung."
+  S02: "{n} von {d} ausgezeichneten Seiten haben Validierungsfehler oder Warnungen."
+  S03: "{n} von {d} ausgezeichneten Seiten verwenden einen Schema-Typ, der nicht zum sichtbaren Inhalt passt."
+  S04: "Die Organization-Auszeichnung ist bei {n} von {d} Einträgen unvollständig."
+  S05: "Die WebSite-Auszeichnung ist bei {n} von {d} Einträgen unvollständig."
+  S06: "Bei {n} von {d} Seiten ist die WebPage- oder Article-Auszeichnung unvollständig."
+  S07: "Bei {n} von {d} Einträgen ist die Product- oder Offer-Auszeichnung unvollständig."
+  S08: "Bei {n} von {d} Einträgen ist die Service-Auszeichnung unvollständig."
+  S09: "Bei {n} von {d} Einträgen ist die LocalBusiness-Auszeichnung unvollständig."
+  S10: "Bei {n} von {d} Einträgen ist die Autoren-Auszeichnung unvollständig."
+  S11: "Bei {n} von {d} Seiten ist die BreadcrumbList fehlerhaft."
+  S12: "Auf {n} von {d} Seiten mit FAQPage-Auszeichnung sind Fragen oder Antworten nicht sichtbar."
+  S13: "Bei {n} von {d} Einträgen ist die Bewertungs-Auszeichnung fehlerhaft."
+  S14: "Bei {n} von {d} Einheiten fehlen stabile Kennungen oder passende sameAs-Verweise."
+  S15: "Bei {n} von {d} Angaben weichen Autor, Herausgeber oder Datum vom sichtbaren Text ab."
+  S16: "Bei {n} von {d} Angeboten weichen die ausgezeichneten Werte vom sichtbaren Text ab."
+  S17: "Bei {n} von {d} Medien ist die Auszeichnung unvollständig."
+  S18: "Auf {n} von {d} Seiten ändern sich die strukturierten Daten durch JavaScript."
+  S19: "{n} von {d} ausgezeichneten Angaben stehen nicht im sichtbaren Text."
+  S20: "Auf {n} von {d} Seiten gibt es doppelte oder widersprüchliche Einträge."
+  O04: "{n} von {d} ausgehenden Links sind nicht passend gekennzeichnet."
+  O06: "{n} von {d} geprüften Backlinks führen auf nicht erreichbare Seiten der Website."
+dimensions:
+  B10: [Rolle oder Angebot der Marke bleibt unerklärt, zugeschriebene Eigenschaft ist nicht gestützt, Zielgruppe oder Anwendungsfall fehlt, Einschränkungen fehlen]
+  B13: [Vergleich nicht in derselben Kategorie, kein gemeinsames Vergleichskriterium, Wertung ohne Beleg, Vor- und Nachteile fehlen]
+  B15: [kein Textbeleg, nicht überprüft, Geltungsbereich fehlt, nur einzeln belegt]
+  B16: [kein Auswahlkriterium, unterschiedlicher Bezugsrahmen, Empfehlung und bloße Nennung vermischt, Begründung oder Grenzen fehlen]
+  C01: [Hauptthema passt nicht zur Suchabsicht, Aufgabe der Suchenden wird nicht gelöst, wichtige Teilfragen fehlen, Werbe- oder Vorlagentext verdeckt das Thema]
+  C02: [keine direkte Antwort im ersten Abschnitt, Antwort folgt erst nach Details, Geltungsbereich unklar, Ausnahmen stehen nicht bei der Antwort]
+  C03: [keine eindeutige H1, Zwischenüberschriften ohne Aussage, Listen oder Tabellen fehlen, Einordnung in die Website fehlt]
+  C05: [Voraussetzungen fehlen, Varianten oder Alternativen fehlen, Ausnahmen und Risiken fehlen, Folgefragen bleiben offen]
+  C06: [Definition fehlt beim ersten Gebrauch, Definition grenzt nicht ab, Fachbegriffe und Abkürzungen unerklärt, Begriffe uneinheitlich]
+  C07: [Aussage ohne klaren Wert, Einheit Zeitraum oder Bezug fehlt, Datum oder Stand fehlt, Quelle fehlt]
+  C08: [keine gemeinsamen Kriterien, Tabellen ohne Kopfzellen, Einheiten oder Stand fehlen, einseitige Darstellung]
+  C09: [Schritte nicht geordnet, Voraussetzungen fehlen, Ergebnis wird nicht genannt, Ausnahmen und Fristen fehlen]
+  C10: [Fragen entsprechen nicht den Nutzerfragen, Antworten nicht eigenständig, Antwort nicht vollständig sichtbar, Dopplungen]
+  C11: [Name und Art der Organisation fehlen, Verhältnis von Unternehmen Marke und Produkt unklar, Region oder Markt fehlt, widersprüchliche Identitätsangaben]
+  C12: [Angebot nicht konkret beschrieben, Zielgruppe oder Voraussetzungen fehlen, Region oder Bezugsweg fehlt, Varianten und Grenzen fehlen]
+  C13: [Unterschied nicht konkret, ohne Beleg, ohne Vergleichsmaßstab, Grenzen verschwiegen]
+  C14: [Geltungsbereich oder Stand fehlt, Ausschlüsse und Risiken nicht bei der Aussage, regionale oder Produktunterschiede unklar, kein Weg zu den aktuellen Bedingungen]
+  C18: [keine Biografie, Funktion unklar, Qualifikation fehlt, kein überprüfbares Profil]
+  C20: [Behauptung ohne Quelle, Quelle belegt die Aussage nicht, Methode oder Zeitraum fehlt, Quelle nicht erreichbar oder veraltet]
+  C21: [keine eigenen Daten oder Fälle, Entstehung nicht erklärt, Beispiele zu vage, kein eigener Erkenntnisgewinn]
+  C22: [Impressum oder Kontaktweg unvollständig, redaktionelle Verantwortung oder Korrekturweg fehlt, Richtlinien fehlen, Hilfe- und Beschwerdewege unklar]
+  C24: [Unternehmensangaben uneinheitlich, Angebote und Zielgruppen fehlen, Preise und Verfügbarkeit fehlen, Einschränkungen fehlen]
+  C25: [Sprache oder Einheiten unpassend, Angebote passen nicht zum Markt, lokales Recht fehlt, Beispiele nicht marktbezogen]
+  C26: [sehr lange Sätze oder Absätze, Text nicht überfliegbar, Fachbegriffe unerklärt, Haupt- und Nebeninhalt nicht unterscheidbar]
+  T24: [URL zu lang oder mit Parametern, Antwortzeit zu hoch, HTML zu groß, Seite insgesamt zu groß]
+reasons:
+  "status_*": "Statuscode {x}"
+  "directive_*": "Anweisung {x}"
+  noindex_conflicts_with_canonical: "noindex zusammen mit fremdem Canonical"
+  Canonicalised: "Canonical zeigt auf eine andere URL"
+  noindex: "noindex"
+  "Canonicalised,noindex": "fremdes Canonical und noindex"
+  missing_in_sitemap: "fehlt in der Sitemap"
+  "points_to_other_host:*": "Canonical zeigt auf {x}"
+  points_to_other_url: "Canonical zeigt auf eine andere eigene URL"
+  missing: "Canonical fehlt"
+  "verdict_*": "laut Search Console nicht bei Google"
+  google_selected_another_canonical: "Google wählt eine andere URL"
+  linked_internally: "intern verlinkt"
+  temporary_redirect: "vorübergehende Weiterleitung"
+  redirect_chain: "Weiterleitungskette"
+  redirect_loop: "Weiterleitungsschleife"
+  final_status_not_200: "Ziel nicht erreichbar"
+  "depth_*": "Klicktiefe {x}"
+  too_few_unique_inlinks: "zu wenige interne Links"
+  only_in_search_console: "nur aus der Search Console bekannt"
+  only_in_sitemap: "nur aus der Sitemap bekannt"
+  h1_missing_in_main: "H1 fehlt im Hauptinhalt"
+  main_content_below_minimum: "Haupttext zu kurz"
+  main_text_depends_on_javascript: "Haupttext erst mit JavaScript vorhanden"
+  content_links_changed: "Links im Inhalt ändern sich durch JavaScript"
+  hreflang_on_page_with_foreign_or_missing_canonical: "hreflang auf Seiten mit fremdem oder fehlendem Canonical"
+  alternate_not_200: "Sprachverweis auf nicht erreichbare Seite"
+  return_link_missing: "Rückverweis fehlt"
+  duplicate_h1: "doppelte H1"
+  duplicate_meta_description: "doppelte Beschreibung"
+  duplicate_description: "doppelte Beschreibung"
+  duplicate_title: "doppelter Titel"
+  missing_description: "Beschreibung fehlt"
+  missing_title: "Titel fehlt"
+  near_duplicate: "nahezu doppelter Inhalt"
+  thin_main_content: "sehr kurzer Hauptinhalt"
+  no_author_marker: "keine Autorenangabe"
+  stale_statement: "überholte Angabe"
+  no_visible_publication_date: "kein sichtbares Datum"
+  "no_Article*": "Article- oder NewsArticle-Auszeichnung fehlt"
+  "no_Service*": "Service- oder Product-Auszeichnung fehlt"
+  "no_Organization*": "Organization- oder WebSite-Auszeichnung fehlt"
+  answer_not_visible: "Antwort nicht sichtbar"
+  question_not_visible: "Frage nicht sichtbar"
+  acceptedAnswer_not_in_visible_text: "ausgezeichnete Antwort steht nicht im sichtbaren Text"
+  no_generative_ai_impressions: "keine Impression in Googles KI-Funktionen"
+  "target_status_*": "Ziel liefert Statuscode {x}"
+  image_without_alt_attribute: "Bild ohne alt-Attribut"
+  "repetition:*": "nur einzeln belegt"
+  "scope:*": "Geltungsbereich nicht genannt"
