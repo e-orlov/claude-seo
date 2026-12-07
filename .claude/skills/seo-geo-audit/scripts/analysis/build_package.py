@@ -2,8 +2,7 @@
 """Assemble the immutable GEO analysis package from the factor rows of one run and check it.
 
 Findings state the measured result of a factor that shows affected units. Recommendation candidates are
-derived from them, one per root cause group; the wording of the action is generic unless SPECIFIC names the
-factor. A reviewer can add concrete recommendations for single observations in
+derived from them, one per factor, worded by contracts/factor-texts-de.yaml. A reviewer can add concrete recommendations for single observations in
 <run-dir>/analysis/reviewer_recommendations.json; each is tied to the evidence of its factor.
 Nothing here scores or prioritizes; that is the report skill's task.
 """
@@ -26,20 +25,8 @@ sys.path.insert(0, str(GEO / "scripts"))
 from geo_common import canonical_sha256  # noqa: E402
 from validate_analysis_package import validate_package  # noqa: E402
 
-SPECIFIC = {
-    "C19": ("Update or retire pages whose text states passed deadlines, dates or plans; show a visible publication or review date on date-relevant pages.",
-            "Dated and current statements are what retrieval systems quote; outdated deadlines are repeated as if they were current.", "medium", "low"),
-    "C29": ("Start the update with the overdue pages that still receive search impressions.", "Pages with demand are read most often, so stale statements reach most readers.", "medium", "low"),
-    "C20": ("Add an adjacent, named source (law, standard, certificate number, study) to each material claim and drop unsupported superlatives.",
-            "Claims without a source cannot be checked and are less likely to be cited.", "medium", "low"),
-    "C23": ("Fix each diverging fact at its source, so that every page states the same value, and keep it in one shared text module.",
-            "Contradicting values on different pages make every value unreliable for readers and retrieval systems.", "low", "low"),
-    "C17": ("Name an author or editorial team and a review date on editorial pages (articles, news, press, case studies).", "Readers and quality raters expect to see who is responsible for a statement.", "medium", "low"),
-    "C07": ("State facts with subject, unit, period and date, and add the source next to numbers and deadlines.", "Complete facts can be extracted without guessing.", "medium", "low"),
-    "C14": ("State price scope, eligibility, exclusions and the route to current terms next to each benefit or deadline claim.", "Conditions that sit away from the claim are lost when a passage is quoted.", "medium", "low"),
-}
-GENERIC = ("Correct the cause on the affected URLs, starting with the confirmed critical clusters, and use the examples of the evidence as the first check.",
-           "The affected share lowers the reliability of this factor for retrieval systems and readers.", "medium", "low")
+TEXTS = GEO / "contracts" / "factor-texts-de.yaml"  # German name, reason and action per factor, valid for every client
+LOW_EFFORT = {"C23"}
 
 
 def load_rows(path: Path) -> list[dict]:
@@ -65,8 +52,8 @@ def reviewer_recommendations(run_dir: Path, entries: dict, by_factor: dict, rec_
         added[rid] = {
             "recommendation_id": rid, "factor_ids": [factor], "root_cause_key": entries[factor]["root_cause_group"],
             "problem": item["problem"], "why_important": item["why_important"], "action": item["action"],
-            "expected_effect": "The named observation no longer occurs.", "effort": item["effort"], "risk": item["risk"],
-            "validation_method": "Check the named URLs in a new crawl.", "evidence_ids": list(by_factor[factor]),
+            "expected_effect": "Die genannte Beobachtung tritt nicht mehr auf.", "effort": item["effort"], "risk": item["risk"],
+            "validation_method": "Die genannten URLs in einem neuen Crawl prüfen.", "evidence_ids": list(by_factor[factor]),
         }
         rec_of[factor].append(rid)
     return added
@@ -76,6 +63,7 @@ def build(run_dir: Path, results: Path, clustering: dict) -> dict:
     manifest = json.loads((run_dir / "run-manifest.json").read_text(encoding="utf-8"))
     catalog = yaml.safe_load((GEO / "contracts" / "factor-catalog.yaml").read_text(encoding="utf-8"))
     entries = {f["factor_id"]: f for f in catalog["factors"]}
+    texts = yaml.safe_load(TEXTS.read_text(encoding="utf-8"))["factors"]
     sources = yaml.safe_load((GEO / "contracts" / "source-catalog.yaml").read_text(encoding="utf-8"))
     run_id = manifest["run_id"]
     factor_rows = {r["factor_id"]: r for r in load_rows(results / "factor_results.ndjson")}
@@ -100,20 +88,20 @@ def build(run_dir: Path, results: Path, clustering: dict) -> dict:
         if not reasons:
             continue
         factor = item["factor_id"]
-        top = ", ".join(f"{k} ({v})" for k, v in sorted(reasons.items(), key=lambda kv: -kv[1])[:4])
-        counted = f"{item['numerator']:g} of {item['denominator']:g} analyzed units show a weakness" if item["denominator"] else "weaknesses were found"
+        text = texts[factor]
+        counted = (f"bei {item['numerator']:g} von {item['denominator']:g} geprüften Einheiten besteht eine Schwäche"
+                   if item["denominator"] else "es wurden Schwächen festgestellt")
         findings.append({
             "finding_id": f"F-{factor}-001", "factor_id": factor, "evidence_ids": [item["evidence_id"]],
-            "statement": f"{factor} {entries[factor]['label']}: {counted}; most frequent reasons: {top}.",
-            "root_cause_group": entries[factor]["root_cause_group"],
+            "statement": f"{text['name']}: {counted}.", "root_cause_group": entries[factor]["root_cause_group"],
         })
-        action, why, effort, risk = SPECIFIC.get(factor, GENERIC)
         rid = f"R-{factor}-001"
         recommendations[rid] = {
             "recommendation_id": rid, "factor_ids": [factor], "root_cause_key": entries[factor]["root_cause_group"],
-            "problem": findings[-1]["statement"], "why_important": why, "action": action,
-            "expected_effect": "The affected share of this factor falls in the next measurement.", "effort": effort, "risk": risk,
-            "validation_method": f"Re-run the method {entries[factor]['analysis_method_id']} on a new crawl and compare the canonical metrics with this run.",
+            "problem": findings[-1]["statement"], "why_important": text["why_important"], "action": text["action"],
+            "expected_effect": "Der Anteil betroffener Einheiten sinkt in der nächsten Messung.",
+            "effort": "low" if factor in LOW_EFFORT else "medium", "risk": "low",
+            "validation_method": f"Methode {entries[factor]['analysis_method_id']} mit neuen Daten erneut ausführen und die Kennzahlen mit diesem Lauf vergleichen.",
             "evidence_ids": [item["evidence_id"]],
         }
         rec_of[factor].append(rid)

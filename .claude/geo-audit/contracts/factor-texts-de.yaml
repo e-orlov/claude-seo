@@ -1,0 +1,520 @@
+# German client-facing texts per factor: name, why it matters, what to do when it is red or yellow.
+# Valid for every client; client facts never go here. Not part of any contract fingerprint.
+language: de
+factors:
+  B01:
+    name: Einheitlicher Erfassungsumfang in SISTRIX
+    why_important: Werte aus unterschiedlichem Umfang dürfen nicht miteinander verglichen werden.
+    action: Marke, Domain, Modelle und Länder in allen Abrufen angleichen und Abweichungen dokumentieren.
+  B02:
+    name: Prompts mit Nennung der Marke
+    why_important: Die Zahl beschreibt erfasste Prompts, nicht alle Fragen von Nutzern.
+    action: Den Stand als Ausgangswert festhalten und im gleichen Umfang erneut messen.
+  B03:
+    name: Prompts mit Zitat der Domain
+    why_important: Die Zahl zeigt, in wie vielen erfassten Prompts die eigene Domain als Quelle erscheint.
+    action: Zu den erfassten Themen zitierfähige Seiten ausbauen und im gleichen Umfang erneut messen.
+  B04:
+    name: Prompts mit Marke oder Domain
+    why_important: Der kombinierte Wert folgt der Definition der Plattform.
+    action: Den Stand als Ausgangswert festhalten und im gleichen Umfang erneut messen.
+  B06:
+    name: Abdeckung der KI-Modelle
+    why_important: Aussagen gelten nur für die Modelle mit Ergebnissen.
+    action: Die relevanten Modelle festlegen und fehlende in die Erfassung aufnehmen.
+  B07:
+    name: Abdeckung der Länder
+    why_important: Aussagen gelten nur für die erfassten Länder.
+    action: Die Zielländer festlegen und fehlende in die Erfassung aufnehmen.
+  B08:
+    name: Erfasste Prompts
+    why_important: Die Formulierungen zeigen, bei welchen Fragen die Marke vorkommt.
+    action: Die Prompts mit den eigenen Themen abgleichen und fehlende Themen mit Inhalten abdecken.
+  B09:
+    name: Texte der KI-Antworten
+    why_important: Nur vorhandene Antworttexte lassen sich inhaltlich prüfen.
+    action: Fehlende Antworttexte erneut abrufen.
+  B10:
+    name: Zusammenhang der Markennennung
+    why_important: Er zeigt, wofür und für wen die Marke genannt wird.
+    action: Auf der Website klar benennen, wofür und für wen die Angebote gedacht sind.
+  B11:
+    name: Zitierte Quellen
+    why_important: Die Quellen zeigen, worauf sich die erfassten Antworten stützen.
+    action: Wichtige Quellen prüfen und dort korrekte Angaben zum Unternehmen sicherstellen.
+  B12:
+    name: Von KI genannte Wettbewerber
+    why_important: Die Liste ist eine Bestandsaufnahme der Plattform.
+    action: Die Liste prüfen und nur tatsächliche Wettbewerber für Vergleiche festlegen.
+  B13:
+    name: Kontext im Wettbewerbsvergleich
+    why_important: Er zeigt, in welchen Vergleichen und Kategorien die Marke erscheint.
+    action: Eigene Vergleichskriterien und Einsatzfelder auf der Website belegbar beschreiben.
+  B14:
+    name: Sichtbarkeit innerhalb der Antwort
+    why_important: Eine Nennung weit hinten wird weniger wahrgenommen.
+    action: Zu Fragen mit nachrangiger Nennung eigene, direkt beantwortende Inhalte ausbauen.
+  B15:
+    name: Zugeschriebene Eigenschaften
+    why_important: Wiederholte Zuschreibungen prägen das Bild der Marke.
+    action: Zutreffende Eigenschaften auf der Website belegen und falsche an der Quelle richtigstellen.
+  B16:
+    name: Vergleiche und Alternativen
+    why_important: Sie zeigen, in welcher Rolle die Marke empfohlen wird.
+    action: Unterschiede zu genannten Alternativen sachlich und belegbar darstellen.
+  B17:
+    name: Faktentreue der KI-Aussagen
+    why_important: Abweichende Aussagen zu Angeboten oder Bedingungen führen Nutzer in die Irre.
+    action: Einen verbindlichen Faktenstand veröffentlichen und KI-Aussagen damit abgleichen.
+  B18:
+    name: Tonalität gegenüber der Marke
+    why_important: Der Wert fasst Lob und Kritik der erfassten Nennungen zusammen.
+    action: Wiederkehrende Kritikpunkte prüfen und belegbar beantworten oder beheben.
+  B19:
+    name: Tonalität je KI-Plattform
+    why_important: Ohne Fallzahlen sind Unterschiede zwischen Plattformen nicht belastbar.
+    action: Fallzahlen je Plattform erheben, bevor Maßnahmen abgeleitet werden.
+  B20:
+    name: Verteilung von Lob und Kritik
+    why_important: Sie zeigt das Verhältnis der erfassten Bewertungen.
+    action: Die Ursachen der Kritik prüfen und das Verhältnis in der nächsten Messung vergleichen.
+  B21:
+    name: Tonalität nach Themen
+    why_important: Themen mit viel Kritik zeigen, wo Zweifel entstehen.
+    action: Zu kritisch bewerteten Themen Sachlage und Verbesserungen klar darstellen.
+  B22:
+    name: Stärken und Schwächen
+    why_important: Die genannten Schwächen erscheinen in Antworten über die Marke.
+    action: Kritische Schwächen sachlich prüfen, beheben und den Stand öffentlich erklären.
+  B23:
+    name: Vergleichswert der Tonalität
+    why_important: Die Position gilt nur für die Vergleichsgruppe der Plattform.
+    action: Den Wert als Ausgangswert festhalten und im gleichen Umfang erneut messen.
+  B24:
+    name: Belege zur Tonalität
+    why_important: Nur mit Zitat und Quelle ist eine Bewertung nachvollziehbar.
+    action: Belege prüfen und Quellen, die ein anderes Unternehmen betreffen, nicht mitbewerten.
+  B25:
+    name: Verlauf der erfassten Prompts
+    why_important: Die Veränderung ist nur im gleichen Erfassungsumfang vergleichbar.
+    action: Den Verlauf regelmäßig prüfen und Änderungen am Umfang dokumentieren.
+  B26:
+    name: Eigene Sichtbarkeit in Googles KI-Funktionen
+    why_important: Die Impressionen stammen aus den eigenen Search-Console-Daten.
+    action: Den Verlauf im gleichen Zeitraum beobachten und bei Rückgängen die betroffenen Seiten prüfen.
+  B27:
+    name: Wichtige Seiten mit KI-Impressionen
+    why_important: Seiten ohne Impression wurden in Googles KI-Funktionen nicht angezeigt.
+    action: Wichtige Seiten ohne Impression auf Indexierung, Passung zu Fragen und klare Antworten prüfen.
+  C01:
+    name: Passung zu den Suchanfragen
+    why_important: Eine Seite wird nur dann als Antwort herangezogen, wenn sie die gestellte Frage behandelt.
+    action: Thema, Einstieg und Zwischenüberschriften an den tatsächlichen Anfragen der Seite ausrichten und offene Teilfragen beantworten oder verlinken.
+  C02:
+    name: Direkte Antwort
+    why_important: Eine klare Antwort nahe der Frage lässt sich ohne Deutung übernehmen.
+    action: Am Anfang des Abschnitts die Antwort oder Definition in einem eigenständigen Satz geben und erst danach erläutern.
+  C03:
+    name: Aufbau der Inhalte
+    why_important: Klare Überschriften, Listen und Navigation machen Abschnitte einzeln verständlich.
+    action: Überschriften hierarchisch ordnen, lange Passagen gliedern und einen sichtbaren Navigationspfad anbieten.
+  C04:
+    name: Titel und Meta-Beschreibung
+    why_important: Sie benennen, worum es auf der Seite geht, und werden in Suchergebnissen gezeigt.
+    action: Je Seite genau einen eigenen Titel und eine eigene Beschreibung setzen, in Roh- und gerendertem HTML gleich.
+  C05:
+    name: Thematische Vollständigkeit
+    why_important: Fehlen Voraussetzungen, Alternativen, Grenzen oder Folgefragen, bleibt die Antwort unvollständig.
+    action: Voraussetzungen, Varianten, Ausnahmen und Risiken ergänzen oder direkt verlinken und die häufigen Folgefragen beantworten.
+  C06:
+    name: Verständliche Definitionen
+    why_important: Eindeutige Definitionen lassen sich als Antwort zitieren.
+    action: Begriffe, Leistungen und Verfahren beim ersten Auftreten in einem eigenständigen Satz definieren.
+  C07:
+    name: Belegbare Fakten
+    why_important: Zahlen und Fristen ohne Bezug, Einheit oder Datum können falsch verstanden werden.
+    action: Fakten mit Bezugsgröße, Einheit, Zeitraum und Stand angeben und die Quelle daneben nennen.
+  C08:
+    name: Vergleiche und Tabellen
+    why_important: Strukturierte Vergleiche zeigen Unterschiede eindeutig.
+    action: Alternativen anhand benannter Kriterien vergleichen und Tabellen mit Kopfzellen auszeichnen.
+  C09:
+    name: Abläufe und Schritte
+    why_important: Vollständige Schrittfolgen beantworten Anleitungsfragen direkt.
+    action: Voraussetzungen, nummerierte Schritte, Ergebnis und Ausnahmen angeben.
+  C10:
+    name: FAQ-Inhalte
+    why_important: Echte Fragen mit eigenständigen Antworten passen zu Frageformulierungen.
+    action: Fragen aus Suchanfragen und Support übernehmen, jede vollständig beantworten und Wiederholungen streichen.
+  C11:
+    name: Eindeutigkeit von Unternehmen und Marke
+    why_important: Unklare Angaben führen zu Verwechslungen oder falscher Einordnung.
+    action: Name, Art der Organisation, Tätigkeit, Region und Bezug zu den Angeboten an gut sichtbarer Stelle nennen.
+  C12:
+    name: Angebote und Zielgruppen
+    why_important: Ohne diese Angaben lässt sich ein Angebot keiner Anfrage zuordnen.
+    action: Für jedes Angebot nennen, was es ist, für wen, wo, in welchen Varianten und für welche Anwendungsfälle.
+  C13:
+    name: Unterscheidungsmerkmale
+    why_important: Allgemeine Werbeaussagen unterscheiden nicht von Alternativen.
+    action: Konkrete und belegbare Unterschiede zu Alternativen benennen.
+  C14:
+    name: Bedingungen und Einschränkungen
+    why_important: Fehlen Bedingungen neben der Aussage, gehen sie beim Zitieren verloren.
+    action: Preisumfang, Voraussetzungen, Ausschlüsse und den Weg zu den aktuellen Bedingungen direkt bei der Aussage nennen.
+  C17:
+    name: Angabe von Autor oder Redaktion
+    why_important: Leser sollen erkennen, wer für eine Aussage verantwortlich ist.
+    action: Auf redaktionellen Seiten Autor oder Redaktionsteam und ein Prüfdatum nennen.
+  C18:
+    name: Sichtbare Fachkompetenz
+    why_important: Ohne Angaben zur Person ist die Fachkunde nicht überprüfbar.
+    action: Zu genannten Autoren Funktion, Qualifikation, Erfahrung und ein Profil angeben.
+  C19:
+    name: Datumsangaben und Aktualität
+    why_important: Überholte Fristen und Pläne werden wie aktuelle Angaben weitergegeben.
+    action: Seiten mit abgelaufenen Fristen, Terminen oder Plänen aktualisieren oder zurückziehen und ein sichtbares Datum angeben.
+  C20:
+    name: Belege und Quellen
+    why_important: Aussagen ohne Quelle lassen sich nicht prüfen.
+    action: Jede wesentliche Behauptung direkt mit Gesetz, Norm, Zertifikat oder Studie belegen und unbelegte Superlative streichen.
+  C21:
+    name: Eigener Informationsbeitrag
+    why_important: Eigene Daten und Erfahrungen unterscheiden die Seite von austauschbaren Texten.
+    action: Eigene Zahlen, Fallbeispiele, Methoden oder Erfahrungen ergänzen.
+  C22:
+    name: Vertrauen und Verantwortlichkeit
+    why_important: Kontakt, Impressum und Richtlinien zeigen, wer verantwortlich ist.
+    action: Fehlende oder unvollständige Angaben in Impressum, Kontakt, Richtlinien und Beschwerdeweg ergänzen.
+  C23:
+    name: Einheitliche Angaben über Seiten hinweg
+    why_important: Widersprüchliche Werte machen jede der Angaben unzuverlässig.
+    action: Jede abweichende Angabe an der Quelle korrigieren und in einem gemeinsamen Textbaustein pflegen.
+  C24:
+    name: Verbindlicher Faktenstand zur Marke
+    why_important: Ohne festgelegten Faktenstand lassen sich Aussagen Dritter nicht abgleichen.
+    action: Die gültigen Fakten zu Marke, Angeboten, Zielgruppen, Preisen und Regionen an einer Stelle festlegen und veröffentlichen.
+  C25:
+    name: Anpassung an den Zielmarkt
+    why_important: Angaben ohne Bezug zum Markt beantworten lokale Fragen nicht.
+    action: Sprache, Angebote, Recht, Beispiele und Begriffe auf den Zielmarkt beziehen.
+  C26:
+    name: Lesbarkeit
+    why_important: Lange Sätze und Absätze erschweren das Verstehen und Zitieren.
+    action: Sätze und Absätze kürzen, Fachbegriffe erklären und den Text sichtbar gliedern.
+  C27:
+    name: Beschreibung von Bildern und Medien
+    why_important: Ohne Alternativtext ist der Inhalt eines Bildes für Maschinen und Screenreader nicht verfügbar.
+    action: Bilder mit einem alt-Attribut versehen und wichtige Informationen auch als Text anbieten.
+  C28:
+    name: Dünne und doppelte Inhalte
+    why_important: Sehr kurze oder fast gleiche Seiten tragen kaum eigene Information bei.
+    action: Solche Seiten ausbauen, zusammenführen oder aus dem Index nehmen.
+  C29:
+    name: Aktualität nachgefragter Seiten
+    why_important: Veraltete Angaben auf häufig angezeigten Seiten erreichen die meisten Leser.
+    action: Überholte Seiten mit Suchimpressionen zuerst aktualisieren.
+  M01:
+    name: Prompts mit Markennennung (Kennzahlprüfung)
+    why_important: Die Zahl ist nur verwendbar, wenn Teilsummen und Gesamtwert zusammenpassen.
+    action: Abweichungen im SISTRIX-Abruf klären und den Wert bis dahin mit Vorbehalt verwenden.
+  M02:
+    name: Prompts mit Domainzitat (Kennzahlprüfung)
+    why_important: Die Zahl ist nur verwendbar, wenn Teilsummen und Gesamtwert zusammenpassen.
+    action: Abweichungen im SISTRIX-Abruf klären und den Wert bis dahin mit Vorbehalt verwenden.
+  M03:
+    name: Prompts mit kombinierter Sichtbarkeit (Kennzahlprüfung)
+    why_important: Der kombinierte Wert folgt einer eigenen Definition der Plattform.
+    action: Abweichungen im SISTRIX-Abruf klären und den Wert nicht mit den Einzelwerten verrechnen.
+  M04:
+    name: Verteilung nach KI-Modell
+    why_important: Nur konfigurierte Modelle dürfen in den Vergleich eingehen.
+    action: Modellfilter und Summen im Abruf angleichen.
+  M05:
+    name: Verteilung nach Land
+    why_important: Fremde Länder verfälschen den Vergleich.
+    action: Länderfilter und Summen im Abruf angleichen.
+  M06:
+    name: Wettbewerberliste
+    why_important: Namensvarianten und fremde Einträge verfälschen die Anzahl.
+    action: Liste bereinigen und eigene Markenvarianten gesondert führen.
+  M07:
+    name: Anzahl der Prompt-Datensätze
+    why_important: Die Menge begrenzt, worauf sich Aussagen stützen können.
+    action: Unvollständige oder doppelte Datensätze erneut abrufen und die Menge als Grundgesamtheit nennen.
+  M08:
+    name: Eindeutig zitierte Quellen
+    why_important: Ungültige oder doppelte Quellen verfälschen die Zählung.
+    action: URLs prüfen und Dubletten bereinigen.
+  M09:
+    name: Zitatmenge je Quelle
+    why_important: Die Werte müssen sich je Domain zur Summe addieren.
+    action: Abweichende Mengen im Abruf klären.
+  M10:
+    name: Prompts je Quelle
+    why_important: Ein Prompt kann bei mehreren Quellen gezählt werden.
+    action: Werte nicht als Gesamtzahl der Prompts verwenden und Abweichungen klären.
+  M11:
+    name: Anteil eigener Quellen
+    why_important: Der Anteil gilt nur für den genannten Nenner.
+    action: Den Anteil mit Nenner ausweisen und eigene zitierfähige Seiten beobachten.
+  M12:
+    name: Konzentration der Quellen
+    why_important: Wenige Quellen mit hohem Anteil prägen die erfassten Antworten.
+    action: Die größten Quellen prüfen und den Anteil in der nächsten Messung vergleichen.
+  M13:
+    name: Verlauf der Prompt-Anzahl
+    why_important: Lücken oder Wechsel im Erfassungsumfang machen Veränderungen nicht vergleichbar.
+    action: Den Erfassungsumfang unverändert lassen und fehlende Tage bei Vergleichen berücksichtigen.
+  M14:
+    name: Impressionen in Googles KI-Funktionen
+    why_important: Die Summen müssen über Tage, Länder und Geräte übereinstimmen.
+    action: Abweichungen im Export klären und den Zeitraum bei Vergleichen konstant halten.
+  M15:
+    name: Verteilung der KI-Impressionen
+    why_important: Seitenzeilen können sich zu mehr als der Gesamtsumme addieren.
+    action: Die Verteilung beobachten und Seitenwerte nicht aufsummieren.
+  M16:
+    name: Sentiment-Score
+    why_important: Der angezeigte Wert muss zu Lob und Kritik passen.
+    action: Abweichungen zur Berechnung klären, bevor der Wert verglichen wird.
+  M17:
+    name: Sentiment nach Themen
+    why_important: Nur ein Teil der Nennungen entfällt auf die gezeigten Themen.
+    action: Themenwerte mit ihrer Fallzahl nennen und nicht als Gesamtbild lesen.
+  O01:
+    name: Anzahl der Backlinks
+    why_important: Der Stand und seine Veränderung zeigen, wie sich externe Verweise entwickeln.
+    action: Verlorene Verweise auf wichtige Seiten prüfen und, wo möglich, wiederherstellen.
+  O02:
+    name: Verweisende Domains
+    why_important: Die Zahl unabhängiger Quellen zeigt, wie breit externe Verweise verteilt sind.
+    action: Verlorene verweisende Domains prüfen und mit zitierfähigen Inhalten neue fachlich passende Quellen gewinnen.
+  O03:
+    name: Stärke der verweisenden Domains
+    why_important: Die Verteilung beschreibt, aus welchem Umfeld verwiesen wird. Sie ist eine Bestandsaufnahme.
+    action: Den Stand als Ausgangswert festhalten und in der nächsten Messung vergleichen.
+  O04:
+    name: Follow- und Nofollow-Angaben
+    why_important: Die Link-Attribute beschreiben, wie Verweise gekennzeichnet sind.
+    action: Attribute ausgehender Links auf Absicht prüfen, vor allem bei Werbung und Partnerschaften.
+  O05:
+    name: Ankertexte
+    why_important: Manipulativ wirkende Ankertexte stellen die Herkunft eines Links in Frage.
+    action: Auffällige Ankertexte und ihre Quellen prüfen und selbst veranlasste Links dieser Art entfernen oder kennzeichnen lassen.
+  O06:
+    name: Defekte Backlinks
+    why_important: Verweise auf nicht erreichbare Seiten gehen für Leser verloren.
+    action: Betroffene Ziel-URLs wiederherstellen oder mit 301 auf die passende Seite weiterleiten.
+  O07:
+    name: Verteilung der Linkziele
+    why_important: Wichtige Seiten ohne externe Verweise werden von außen nicht bestätigt.
+    action: Für wichtige Seiten ohne Verweise zitierfähige Inhalte schaffen und fachlich passende Quellen darauf hinweisen.
+  O08:
+    name: Konzentration der Links
+    why_important: Ein hoher Anteil weniger Quellen macht das Profil von ihnen abhängig.
+    action: Den Anteil der größten Quellen beobachten und weitere unabhängige Quellen gewinnen.
+  O09:
+    name: Linkarten und Plattformen
+    why_important: Die Zusammensetzung ist eine Bestandsaufnahme des Linkprofils.
+    action: Den Stand als Ausgangswert festhalten und auffällige Muster prüfen.
+  O10:
+    name: Alter und Neuzugang von Links
+    why_important: Neue und verlorene Verweise zeigen die Bewegung im Profil.
+    action: Verluste regelmäßig prüfen und wichtige Verweise zurückgewinnen.
+  O11:
+    name: Sprachliche und regionale Passung
+    why_important: Quellen aus dem Zielmarkt passen eher zu den Fragen dieses Marktes.
+    action: Fachlich passende Quellen in Sprache und Region des Zielmarkts ansprechen.
+  O12:
+    name: Überschneidung mit KI-Wettbewerbern
+    why_important: Gemeinsame Quellen zeigen, wo auch Wettbewerber genannt werden.
+    action: Quellen und Wettbewerber mit belastbarem Bezug erfassen, bevor Maßnahmen abgeleitet werden.
+  O13:
+    name: Von KI-Antworten zitierte Quellen
+    why_important: Die Liste zeigt, welche Quellen in den erfassten Antworten vorkommen.
+    action: Häufig zitierte fachlich passende Quellen prüfen und dort korrekte Angaben zum Unternehmen sicherstellen.
+  O14:
+    name: Zusammensetzung der zitierten Quellen
+    why_important: Der Anteil eigener, fremder und Wettbewerberquellen zeigt, wer die erfassten Antworten belegt.
+    action: Eigene zitierfähige Seiten zu den gefragten Themen ausbauen und Angaben bei unabhängigen Quellen prüfen.
+  O17:
+    name: Chancen bei Quellen und Zitaten
+    why_important: Ohne Bezug zwischen Quellen und Prompts lassen sich keine Lücken belegen.
+    action: Wettbewerberbezogene Quellendaten erheben, bevor Chancen abgeleitet werden.
+  S01:
+    name: 'Strukturierte Daten: Abdeckung'
+    why_important: Strukturierte Daten benennen, worum es auf einer Seite geht, in maschinenlesbarer Form.
+    action: Je Seitenvorlage die passenden Schema-Typen festlegen und als JSON-LD ausgeben.
+  S02:
+    name: 'Strukturierte Daten: Validierungsfehler'
+    why_important: Fehlerhafte Auszeichnung kann ganz oder teilweise ignoriert werden.
+    action: Syntaxfehler und fehlende Pflicht- und empfohlene Eigenschaften korrigieren und erneut validieren.
+  S03:
+    name: Passender Schema-Typ
+    why_important: Ein unpassender Typ beschreibt die Seite falsch.
+    action: Nur Typen auszeichnen, deren Inhalt auf der Seite sichtbar ist.
+  S04:
+    name: Schema Organization
+    why_important: Der Typ benennt das Unternehmen eindeutig.
+    action: Name, URL, Logo, Kontakt, Anschrift, Kennungen und sameAs vollständig und mit den sichtbaren Angaben übereinstimmend auszeichnen.
+  S05:
+    name: Schema WebSite
+    why_important: Der Typ benennt die Website und ihren Herausgeber.
+    action: Name, URL und Herausgeber der Website einheitlich auszeichnen.
+  S06:
+    name: Schema WebPage und Article
+    why_important: Die Typen verbinden Seite, Überschrift, Autor, Herausgeber und Datum.
+    action: Hauptinhalt, Überschrift, Autor, Herausgeber, Daten und Bild passend zur Seite auszeichnen.
+  S07:
+    name: Schema Product und Offer
+    why_important: Die Typen beschreiben Produkt, Preis und Verfügbarkeit.
+    action: Produkt, Marke, Preis, Währung, Verfügbarkeit und Anbieter mit den sichtbaren Werten auszeichnen.
+  S08:
+    name: Schema Service
+    why_important: Der Typ beschreibt Leistung, Anbieter und Zielgruppe.
+    action: Leistungsart, Anbieter, Zielgruppe und Gebiet auszeichnen, wo eine Dienstleistung angeboten wird.
+  S09:
+    name: Schema LocalBusiness
+    why_important: Der Typ beschreibt einen Standort mit Anschrift und Zeiten.
+    action: Für Standorte Name, Anschrift, Telefon, Lage und Öffnungszeiten einheitlich auszeichnen.
+  S10:
+    name: Schema Person und Autor
+    why_important: Der Typ macht Autoren als Personen erkennbar.
+    action: Autoren mit Kennung, Zugehörigkeit, Qualifikation und Profil auszeichnen.
+  S11:
+    name: Schema BreadcrumbList
+    why_important: Der Typ beschreibt die Einordnung der Seite in die Website.
+    action: Den sichtbaren Navigationspfad vollständig und in richtiger Reihenfolge auszeichnen.
+  S12:
+    name: Schema FAQPage und HowTo
+    why_important: Markierte Fragen und Schritte, die nicht sichtbar sind, widersprechen dem Seiteninhalt.
+    action: Nur sichtbare Fragen, Antworten und Schritte auszeichnen und vollständig übernehmen.
+  S13:
+    name: Schema für Bewertungen
+    why_important: Bewertungen müssen sich auf echte Rezensionen und den richtigen Gegenstand beziehen.
+    action: Nur echte, sichtbare Bewertungen mit Anzahl und Skala auszeichnen.
+  S14:
+    name: sameAs und Kennungen
+    why_important: Stabile Kennungen verbinden Angaben zur selben Einheit.
+    action: Unternehmen und Personen mit festen @id-Werten und passenden sameAs-Verweisen versehen.
+  S15:
+    name: Autor, Herausgeber und Datum im Schema
+    why_important: Abweichungen vom sichtbaren Text machen die Angaben widersprüchlich.
+    action: Autor, Herausgeber und Daten im Schema mit der sichtbaren Seite abgleichen.
+  S16:
+    name: Angebotsangaben im Schema
+    why_important: Abweichende Preise oder Bedingungen führen zu falschen Aussagen.
+    action: Preise, Währung, Verfügbarkeit und Bedingungen mit dem sichtbaren Inhalt abgleichen.
+  S17:
+    name: Schema für Bilder und Videos
+    why_important: Die Typen beschreiben Medien und ihre Fundstelle.
+    action: Für wichtige Medien URL, Vorschaubild, Bildunterschrift, Datum und Dauer auszeichnen.
+  S18:
+    name: Strukturierte Daten vor und nach JavaScript
+    why_important: Nur durch JavaScript erzeugte Angaben sehen nicht alle Crawler.
+    action: Strukturierte Daten serverseitig und unverändert ausliefern.
+  S19:
+    name: Übereinstimmung von Schema und sichtbarem Text
+    why_important: Ausgezeichnete Aussagen ohne sichtbare Entsprechung sind nicht nachprüfbar.
+    action: Jede wesentliche ausgezeichnete Angabe auch sichtbar auf der Seite zeigen oder aus dem Schema entfernen.
+  S20:
+    name: Doppelte und widersprüchliche Einheiten
+    why_important: Mehrere widersprüchliche Knoten lassen offen, welche Angabe gilt.
+    action: Je Einheit einen Knoten mit eindeutiger Kennung führen und doppelte Einträge entfernen.
+  T01:
+    name: Vollständigkeit des Crawls
+    why_important: Was im Crawl fehlt, wird in keinem anderen Faktor geprüft.
+    action: Crawl-Grenzen und Hosts prüfen und URLs aus Sitemap oder Search Console, die im Crawl fehlen, intern verlinken oder bewusst ausschließen.
+  T02:
+    name: HTTP-Erreichbarkeit
+    why_important: Seiten mit Fehlercode oder ohne Antwort können weder gelesen noch zitiert werden.
+    action: URLs mit 4xx, 5xx oder ohne Antwort wiederherstellen, auf das passende Ziel weiterleiten oder aus Links und Sitemap entfernen.
+  T03:
+    name: Robots.txt für Suchmaschinen-Crawler
+    why_important: Gesperrte Seiten werden von Crawlern, die die Regeln befolgen, nicht abgerufen.
+    action: Sperrregeln prüfen und Seiten, die gefunden werden sollen, für den Abruf freigeben.
+  T04:
+    name: Zugriff für KI-Agenten
+    why_important: Ein gesperrter Abruf-Agent kann die Inhalte nicht für Antworten laden.
+    action: Für jeden gesperrten Abruf-Agenten entscheiden, ob die Sperre gewollt ist, und robots.txt oder Serverregeln entsprechend anpassen.
+  T05:
+    name: Meta Robots und X-Robots-Tag
+    why_important: Anweisungen wie noindex oder nosnippet verhindern Indexierung oder Textauszüge.
+    action: Anweisungen je Seite auf Absicht prüfen, widersprüchliche Signale auflösen und in Roh- und gerendertem HTML gleich ausgeben.
+  T06:
+    name: Indexierbarkeit
+    why_important: Nicht indexierbare Seiten erscheinen nicht in den Suchergebnissen, auf die viele KI-Antworten zugreifen.
+    action: Den genannten Ausschlussgrund je Seite prüfen und Seiten, die gefunden werden sollen, indexierbar machen.
+  T08:
+    name: XML-Sitemap
+    why_important: Die Sitemap nennt Suchmaschinen die URLs, die gefunden werden sollen.
+    action: Fehlende indexierbare URLs mit eigenem Canonical in die XML-Sitemap aufnehmen.
+  T09:
+    name: Canonical-Auszeichnung
+    why_important: Ein falsches Canonical lenkt Signale auf eine andere oder nicht erreichbare Seite.
+    action: Auf jeder Seite ein Canonical setzen, das auf ein erreichbares, indexierbares Ziel zeigt und in Roh- und gerendertem HTML übereinstimmt.
+  T10:
+    name: Indexstatus bei Google
+    why_important: Nur indexierte Seiten können in Google-Suche und darauf aufbauenden Antworten erscheinen.
+    action: Für nicht indexierte oder abweichend kanonisierte URLs den Grund in der Search Console prüfen und beheben.
+  T11:
+    name: Weiterleitungen
+    why_important: Ketten, Schleifen und intern verlinkte Weiterleitungen verlängern oder verhindern den Abruf.
+    action: Interne Links direkt auf das Endziel setzen, Ketten und Schleifen auflösen und dauerhafte Ziele mit 301 weiterleiten.
+  T12:
+    name: Klicktiefe
+    why_important: Tief liegende Seiten werden seltener erreicht.
+    action: Wichtige Seiten mit weniger Klicks von der Startseite aus erreichbar machen.
+  T13:
+    name: Interne Verlinkung
+    why_important: Seiten mit wenigen internen Links sind schwer auffindbar und wirken nebensächlich.
+    action: Seiten mit zu wenigen eingehenden Links aus thematisch passenden Seiten verlinken.
+  T14:
+    name: Verwaiste Seiten
+    why_important: Ohne internen Link sind Seiten nur über Sitemap oder Suchdaten bekannt.
+    action: Verwaiste Seiten intern verlinken oder, wenn sie überholt sind, weiterleiten oder entfernen.
+  T15:
+    name: Inhalt im gerenderten HTML
+    why_important: Fehlen Haupttext, Titel oder H1, ist unklar, worum es auf der Seite geht.
+    action: Jeder Seite Titel, H1 und ausreichenden Haupttext im gerenderten HTML geben oder die Seite zusammenlegen.
+  T16:
+    name: Abhängigkeit von JavaScript
+    why_important: Crawler ohne JavaScript sehen nur das Roh-HTML.
+    action: Haupttext und Überschriften serverseitig im HTML ausliefern.
+  T17:
+    name: Gleichheit von Roh- und gerendertem HTML
+    why_important: Weichen beide ab, erhalten verschiedene Crawler verschiedene Angaben.
+    action: Titel, Beschreibung, H1, Canonical, Robots, hreflang, Links und strukturierte Daten schon serverseitig in der endgültigen Fassung ausgeben.
+  T18:
+    name: JavaScript- und Ressourcenfehler
+    why_important: Fehlerhafte Skripte oder gesperrte Ressourcen können Inhalte unsichtbar machen.
+    action: Fehler in der Browser-Konsole und gesperrte Ressourcen erfassen und beheben.
+  T19:
+    name: hreflang-Angaben
+    why_important: Fehlerhafte Angaben ordnen Sprachversionen falsch zu.
+    action: Gültige Sprachcodes verwenden, Rückverweise ergänzen und nur auf erreichbare Seiten mit eigenem Canonical verweisen.
+  T20:
+    name: Darstellung mobil und Desktop
+    why_important: Unterschiede können dazu führen, dass Inhalte nur auf einem Gerät vorhanden sind.
+    action: Mobile und Desktop-Fassung vergleichen und fehlende Inhalte und Elemente angleichen.
+  T21:
+    name: Ladeleistung (Lighthouse-Labor)
+    why_important: Langsame Seiten erschweren Nutzung und Abruf. Die Werte sind Laborwerte, keine Nutzerdaten.
+    action: Die in Lighthouse genannten Ursachen auf den schwächsten Vorlagen beheben, zuerst auf wichtigen Seiten.
+  T22:
+    name: Risiko für das Crawl-Budget
+    why_important: Auf großen Websites bindet unnötiges Crawlen Abrufe, die wichtigen Seiten fehlen.
+    action: Duplikate, Fehler- und Weiterleitungs-URLs und unnötige Parameter reduzieren.
+  T23:
+    name: Doppelte Inhalte
+    why_important: Gleiche Inhalte, Titel oder Beschreibungen machen Seiten schwer unterscheidbar.
+    action: Duplikate zusammenführen oder per Canonical bündeln und je Seite eigene Titel, Beschreibungen und H1 vergeben.
+  T24:
+    name: URL-Aufbau und Antwortzeit
+    why_important: Lange oder parameterreiche URLs, große Seiten und langsame Antworten erschweren den Abruf.
+    action: URLs kurz und ohne unnötige Parameter halten, Antwortzeit und Seitengröße senken.
+  T25:
+    name: Zugänglichkeit für Agenten
+    why_important: Fehlende Beschriftungen und Rollen erschweren Menschen und Agenten die Bedienung.
+    action: Die Lighthouse-Hinweise zur Barrierefreiheit beheben, zuerst bei Formularen und Bedienelementen.

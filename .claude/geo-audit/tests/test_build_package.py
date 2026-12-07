@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import tempfile
 import unittest
 from collections import defaultdict
 from pathlib import Path
+
+import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT / ".claude" / "skills" / "seo-geo-audit" / "scripts" / "analysis"))
@@ -39,6 +42,18 @@ class ReviewerRecommendationTests(unittest.TestCase):
     def test_factor_without_evidence_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
             self.run_with([ITEM], {})
+
+
+class GermanTextTests(unittest.TestCase):
+    def test_every_catalog_factor_has_name_reason_and_action(self) -> None:
+        contracts = REPO_ROOT / ".claude" / "geo-audit" / "contracts"
+        catalog = yaml.safe_load((contracts / "factor-catalog.yaml").read_text(encoding="utf-8"))["factors"]
+        texts = yaml.safe_load(build_package.TEXTS.read_text(encoding="utf-8"))["factors"]
+        self.assertEqual(sorted(texts), sorted(f["factor_id"] for f in catalog))
+        for factor_id, text in texts.items():
+            self.assertEqual(sorted(text), ["action", "name", "why_important"], factor_id)
+            self.assertTrue(all(value.strip() for value in text.values()), factor_id)
+            self.assertIsNone(re.search("[а-яА-Я]", "".join(text.values())), factor_id)
 
 
 if __name__ == "__main__":

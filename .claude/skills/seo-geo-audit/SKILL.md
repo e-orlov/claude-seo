@@ -120,6 +120,9 @@ recommendations do not name (a wrong address, a missing notice) go into
 `<run>/analysis/reviewer_recommendations.json` as `{factor_id, problem, action,
 why_important, effort, risk}` before the build; verify each against the saved page text.
 Never replace a factor without a method by a guess.
+Findings and recommendations are worded in German from
+`.claude/geo-audit/contracts/factor-texts-de.yaml` (factor name, why it matters,
+action); write reviewer recommendations in German too.
 This repository is public: client names, domains, values and observations never go into
 code, tests or references. They belong in the run settings: `factor_notes`
 (`{factor_id: [limitation]}`), `package_notes`, `confusable_name_patterns` and

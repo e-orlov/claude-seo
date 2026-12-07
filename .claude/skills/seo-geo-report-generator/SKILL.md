@@ -41,6 +41,10 @@ Read in full:
 5. the global policy sections:
    `.claude/geo-audit/scripts/show_contract.py policy --globals`
 
+German factor names (column `Formulierung`), reasons and actions come from
+`.claude/geo-audit/contracts/factor-texts-de.yaml`; the catalog labels are not
+client-facing.
+
 Never read `scoring-matrix.yaml` or `factor-catalog.yaml` as whole files; they
 are too large, and the validator below checks them. While scoring, read factor
 rules in batches of at most four:
