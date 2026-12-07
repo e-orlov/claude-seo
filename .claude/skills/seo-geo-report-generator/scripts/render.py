@@ -141,7 +141,29 @@ def affected_text(scored: dict, counts: dict) -> str:
     band = BAND.get(scored["betroffenheit"], "–")
     if counts["affected_count"] is None:
         return f"{band}; {coverage}"
-    return f"{band}: {number(counts['affected_count'], 'n')} von {number(counts['analyzed_count'], 'n')}; {coverage}"
+    share = affected_share(counts)
+    percent = "" if share is None else f" ({number(share, '%')})"
+    return f"{band}: {number(counts['affected_count'], 'n')} von {number(counts['analyzed_count'], 'n')}{percent}; {coverage}"
+
+
+def affected_share(counts: dict) -> float | None:
+    if counts["affected_count"] is None or not counts["analyzed_count"]:
+        return None
+    return counts["affected_count"] / counts["analyzed_count"]
+
+
+def rank_rows(shown: list[dict], counts: dict) -> list[dict]:
+    """Order of the document: priority, then the affected share of the factor's own units; numbered P1.1, P1.2, … per priority."""
+    def key(row: dict) -> tuple:
+        share = affected_share(counts[row["factor_id"]])
+        return (row["priority"] or "P9", share is None, -(share or 0), row["status"] != "red",
+                -(counts[row["factor_id"]]["affected_count"] or 0), row["factor_id"])
+
+    ranked, position = [], Counter()
+    for row in sorted(shown, key=key):
+        position[row["priority"]] += 1
+        ranked.append({**row, "rank": f"{row['priority']}.{position[row['priority']]}" if row["priority"] else "–"})
+    return ranked
 
 
 def reason_text(code: str, names: dict) -> str | None:
@@ -324,6 +346,8 @@ def document(domain: str, date_label: str, package: dict, shown: list[dict], pol
         "Der Bericht enthält die Punkte mit Handlungsbedarf, den Sie selbst umsetzen können. Rot: Die Bedingung für ein deutliches Problem ist erfüllt. Gelb: eingeschränktes Problem.",
         "Priorität: P1 wichtiges Problem, geplant beheben. P2 begrenztes oder unterstützendes Problem. P3 Pflege. Die Priorität folgt der Grundbedeutung des Faktors; "
         "ein breiter Umfang erhöht sie, ein kleiner Umfang senkt sie, und Seiten wichtiger Themencluster heben sie um eine Stufe. Deshalb kann auch ein begrenztes Problem P1 sein.",
+        "Reihenfolge: Das wichtigste Problem steht oben. Innerhalb einer Priorität zählt der Anteil betroffener Einheiten an den geprüften Einheiten des Faktors "
+        "(meist Seiten), daraus folgt die Nummer P1.1, P1.2 und so weiter. Die Farbe der Prioritätszelle zeigt Rot oder Gelb.",
         "Betroffenheit (Umfang, nicht Wirkung): breit ab 20 % oder 100 betroffenen Einheiten; erheblich ab 5 % oder 20; begrenzt ab 1 % oder 5; vereinzelt darunter.",
         "Spalte Quellen: Jede Diagnose verweist auf eine Seite von Google, Bing, W3C oder GOV.UK, die den Zustand als Problem benennt oder das Gegenteil verlangt, "
         "mit wörtlichem Zitat. Punkte ohne eine solche Quelle stehen nicht im Bericht. Ergänzend sind Forschungsarbeiten und als Branchenmeinung gekennzeichnete "
@@ -343,17 +367,14 @@ def document(domain: str, date_label: str, package: dict, shown: list[dict], pol
             "Unter dem Wert für Gelb entsteht kein Handlungsbedarf.")
     table(doc, ["Faktoren", "Rot, wenn", "Gelb, wenn"], [4.5, 10.0, 12.0], threshold_rows(policy, shown), {}, 8)
 
-    widths = [1.2, 1.3, 1.5, 2.5, 2.2, 2.4, 4.4, 4.4, 4.8, 2.0]
-    for color, heading, label in (("red", "Rote Faktoren nach Priorität", "rot"), ("yellow", "Gelbe Faktoren nach Priorität", "gelb")):
-        group = [r for r in shown if r["status"] == color]
-        if not group:
-            continue
-        h(doc, heading, 1)
-        body = [[r["block_id"], r["factor_id"], r["priority"] or "–", r["formulation"], r["affected"], r["why_important"],
-                 r["rating_explanation"], r["recommendation"], "", r["evidence_text"]] for r in group]
-        table(doc, ["Block", "Faktor-ID", "Priorität", "Formulierung", "Betroffenheit und Abdeckung", "Warum wichtig",
-                    f"Was ist falsch und warum {label}", "Handlungsempfehlung", "Quellen", "Evidenz"], widths, body, {(i, 2): COLOR[color] for i in range(len(body))},
-              sources={(i, 8): r["sources"] for i, r in enumerate(group)})
+    widths = [1.2, 1.3, 1.5, 2.8, 2.2, 2.4, 4.4, 4.4, 4.5, 2.0]
+    if shown:
+        h(doc, "Handlungsbedarf nach Priorität", 1)
+        body = [[r["rank"], r["block_id"], r["factor_id"], r["formulation"], r["affected"], r["why_important"],
+                 r["rating_explanation"], r["recommendation"], "", r["evidence_text"]] for r in shown]
+        table(doc, ["Priorität", "Block", "Faktor-ID", "Formulierung", "Betroffenheit und Abdeckung", "Warum wichtig",
+                    "Was ist falsch und warum rot oder gelb", "Handlungsempfehlung", "Quellen", "Evidenz"], [widths[2], widths[0], widths[1], *widths[3:]], body,
+              {(i, 0): COLOR[r["status"]] for i, r in enumerate(shown)}, sources={(i, 8): r["sources"] for i, r in enumerate(shown)})
     return doc
 
 
@@ -416,11 +437,9 @@ def main() -> int:
     rows = build_rows(package, model, policy, texts, problems, sources)
     by_id = {r["factor_id"]: r for r in rows}
     red = [by_id[f["factor_id"]] for f in score.summary_order(model, policy)]
-    order = {f["factor_id"]: i for i, f in enumerate(score.summary_order(model, policy))}
     actionable = [r for r in rows if r["status"] in ("red", "yellow") and r["factor_id"] not in problems["not_in_report"]]
     without_source = [r["factor_id"] for r in actionable if not r["sources"]]
-    shown = sorted((r for r in actionable if r["sources"]),
-                   key=lambda r: (r["status"] != "red", order.get(r["factor_id"], 999), r["priority"] or "P9", r["factor_id"]))
+    shown = rank_rows([r for r in actionable if r["sources"]], model["counts"])
     failed = content_checks(package, rows, red, shown)
     if failed:
         print(f"FAIL: {failed}", file=sys.stderr)

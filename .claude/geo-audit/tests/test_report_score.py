@@ -89,6 +89,12 @@ class RenderRowTests(unittest.TestCase):
         without = [{**red[0], "sources": []}]
         self.assertIn("a shown diagnosis has no source", render.content_checks(data, rows, red, without))
         self.assertIn("ab 1", render.threshold_rows(POLICY, red)[0][1])
+        rows_in = [{"factor_id": i, "priority": p, "status": s} for i, p, s in
+                   (("T01", "P2", "red"), ("T02", "P1", "red"), ("T03", "P1", "yellow"), ("T04", "P1", "red"))]
+        counts = {"T01": {"affected_count": 10, "analyzed_count": 10}, "T02": {"affected_count": 30, "analyzed_count": 500},
+                  "T03": {"affected_count": 2, "analyzed_count": 10}, "T04": {"affected_count": None, "analyzed_count": None}}
+        self.assertEqual([(r["factor_id"], r["rank"]) for r in render.rank_rows(rows_in, counts)],
+                         [("T03", "P1.1"), ("T02", "P1.2"), ("T04", "P1.3"), ("T01", "P2.1")])
         self.assertEqual([r["factor_id"] for r in red], ["T02"])
         self.assertIn("Rot, weil", red[0]["rating_explanation"])
         self.assertEqual(red[0]["recommendation"], texts["T02"]["action"])

@@ -89,7 +89,9 @@ document:
   inclusion_rule: red_and_yellow_factors_the_client_can_act_on
   excluded_states: [green, ND, NA]
   excluded_factors: not_in_report of factor-problems-de.yaml
-  parts: [Zusammenfassung, Lesehilfe, Datengrundlage, Marke in KI-Antworten, Schwellenwerte, Rote Faktoren, Gelbe Faktoren]
+  parts: [Zusammenfassung, Lesehilfe, Datengrundlage, Marke in KI-Antworten, Schwellenwerte, Handlungsbedarf nach Priorität]
+  order: [priority_ascending, affected_share_of_own_units_descending, red_before_yellow, affected_count_descending, factor_id_ascending]
+  numbering: priority and position inside it (P1.1, P1.2, ...); the colour of the priority cell shows red or yellow; the report package keeps its own summary order
   fact_section: Marke in KI-Antworten from brand-facts.json (analysis/brand_facts.py), all SISTRIX models, values without status, priority or recommendation
   every_factor_states: [what_is_wrong, why_important, threshold_origin, recommendation, sources, evidence]
   sources_column: Quellen, directly before Evidenz; clickable link and verbatim quote from factor-sources.yaml
